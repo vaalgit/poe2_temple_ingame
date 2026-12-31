@@ -22,17 +22,19 @@ from pathlib import Path
 import pystray
 from PIL import Image, ImageDraw, ImageFont
 
-from . import report, updates, win
+from . import mini, report, updates, win
 from .engine import PROFILES, ROOT, VENDOR, Engine, find_edge, load_settings
 
 STRATEGIES = {"rush": "阿茲里的速通", "farm": "完整神廟", "smithies": "黃金熔爐"}
 HOTKEY_ID = 1
+TICK, ESCAPE = 1, 2  # 計時器
+ROUTE_LASTS = 45 * 60  # 這麼久以前的路線就不是這一趟的了
 log = logging.getLogger("temple")
 errors = report.LastError(logging.ERROR)
 RUNNING = ROOT / f"running{win.TEST}.json"
 VENV = Path(os.environ.get("TEMPLE_OVERLAY_VENV") or ROOT / ".venv")
 PORTABLE = ROOT / "python"  # 安裝版（build.py 做的）自己帶 Python，更新從 GitHub 來
-CHECK_EVERY = 6 * 3600  # 安裝版每幾秒看一次 GitHub 有沒有新版
+CHECK_EVERY = 10 * 60  # 安裝版每幾秒看一次 GitHub 有沒有新版
 NO_WINDOW = 0x08000000
 
 
@@ -80,7 +82,7 @@ class App:
         self.hotkey_on = False
         self.greeted = False
         self.ticks = 0
-        win.user32.SetTimer(self.overlay.hwnd, 1, 250, None)
+        win.user32.SetTimer(self.overlay.hwnd, TICK, 250, None)
         self.tray = self.make_tray() if not win.TEST else pystray.Icon("test")  # 測試時不顯示圖示
 
     # ---- 右下角圖示 ----
@@ -127,7 +129,7 @@ class App:
         return None
 
     def check_version(self) -> None:
-        """從原始碼執行：看硬碟上的版號。安裝版：每隔幾小時在背景看一次 GitHub。"""
+        """從原始碼執行：看硬碟上的版號。安裝版：每 10 分鐘在背景看一次 GitHub。"""
         if PORTABLE.is_dir():
             if time.monotonic() >= self.next_check:
                 self.next_check = time.monotonic() + CHECK_EVERY
@@ -141,9 +143,8 @@ class App:
     def check_online(self) -> None:
         try:
             release = updates.newest(self.version["version"])
-        except Exception as error:  # 沒網路、GitHub 忙線：不打擾玩家，一小時後再看
+        except Exception as error:  # 沒網路、GitHub 忙線：不打擾玩家，下次再看
             log.info("查不到新版本：%s", error)
-            self.next_check = time.monotonic() + 3600
             return
         if release:
             self.found(release)
@@ -268,7 +269,10 @@ class App:
     # ---- 視窗訊息（都在主執行緒） ----
     def on_message(self, message: int, wparam: int) -> bool:
         try:
-            if message == win.WM_TIMER:
+            if message == win.WM_TIMER and wparam == ESCAPE:
+                if win.escape_pressed():  # 神廟地圖關了：路線換成左邊的小地圖
+                    self.show_mini()
+            elif message == win.WM_TIMER:
                 self.tick()
             elif message == win.WM_HOTKEY:
                 self.toggle()
@@ -303,7 +307,11 @@ class App:
                 win.user32.UnregisterHotKey(self.overlay.hwnd, HOTKEY_ID)
                 self.hotkey_on = False
             if self.overlay.visible:
+                back = self.mode in ("route", "mini")
                 self.close()
+                self.come_back = back
+        elif self.come_back and not self.busy:  # 切回遊戲
+            self.show_mini()
         self.ticks += 1
         if self.ticks % 40 == 0 and not self.busy and self.engine.release_if_idle():
             log.info("閒置，關閉背景瀏覽器")
@@ -335,12 +343,41 @@ class App:
 
     def close(self) -> None:
         self.request += 1
+        self.set_mode("")
         self.overlay.hide()
+
+    # ---- 路線：地圖開著疊在地圖上，關掉之後是左邊的小地圖 ----
+    mode = ""  # route：大路線；mini：小地圖；空的：其他
+    come_back = False
+    route: tuple[Image.Image, float] | None = None  # 最近一次的小地圖和時間
+
+    def set_mode(self, mode: str) -> None:
+        self.mode, self.come_back = mode, False
+        if mode == "route":
+            win.escape_pressed()  # 清掉之前按過的
+            win.user32.SetTimer(self.overlay.hwnd, ESCAPE, 50, None)
+        else:
+            win.user32.KillTimer(self.overlay.hwnd, ESCAPE)
+
+    def has_route(self) -> bool:
+        return self.route is not None and time.monotonic() - self.route[1] < ROUTE_LASTS
+
+    def show_mini(self) -> None:
+        rect = win.game_rect()
+        if not rect or not self.has_route():
+            return self.close()
+        self.request += 1
+        self.shown = False
+        self.set_mode("mini")
+        size, place = rect[3] / 1080, self.settings["mini"]
+        self.overlay.show(self.route[0], rect[0] + round(place["left"] * size), rect[1] + round(place["top"] * size))
+        return None
 
     def toggle(self) -> None:
         if self.busy:  # 還在讀的時候再按一次：不管有沒有變化都關閉
             return self.close()
         self.before = self.seen if self.overlay.visible and self.shown else None
+        self.was_mini = self.mode == "mini"
         rect = win.game_rect()
         if not rect:
             return
@@ -349,12 +386,14 @@ class App:
             win.wait_until_hidden()
         self.request += 1
         self.shown = False
+        self.set_mode("")
         shot = win.grab(rect)  # 整個程式只有這裡讀畫面：一次按鍵一次
         self.busy = True
         self.note("看看盤面有沒有變…" if self.before else "讀取神廟盤面中…", rect)
         threading.Thread(target=self.work, args=(self.request, shot, rect), daemon=True).start()
 
     shown = False
+    was_mini = False
     seen: str | None = None  # 目前浮窗是根據哪個盤面算的
     before: str | None = None
 
@@ -364,8 +403,15 @@ class App:
             result, png = self.engine.solve(shot, rect[2], rect[3])
             picture = Image.open(io.BytesIO(png)).convert("RGBA")
             log.info("%s", json.dumps({k: result.get(k) for k in ("ok", "reason", "moves", "hand", "boss", "warnings")}, ensure_ascii=False))
+            if result.get("reason") == "route" and result["legs"]:
+                small = mini.draw(result, round(self.settings["mini"]["width"] * rect[3] / 1080), f"{self.settings['hotkey']} 收起　{time.strftime('%H:%M')} 讀的")
+                self.route = small, time.monotonic()
+            elif result.get("ok"):  # 又開始放卡了，上一趟的路線用不到
+                self.route = None
         except Exception:
             log.error("%s", traceback.format_exc())
+        if result.get("reason") == "no-board" and self.has_route():
+            return self.post(ticket, result, None, rect)  # 只是在開關小地圖，不算讀失敗
         self.read = (result, shot)
         self.last = {"time": time.strftime("%H:%M"), "ok": bool(result.get("ok")), "reason": result.get("reason"),
                      "title": result.get("title"), "moves": len(result.get("moves") or [])}
@@ -383,6 +429,8 @@ class App:
             return
         if result is None:  # 開場提示時間到
             return self.close()
+        if picture is None and result.get("reason") == "no-board":  # 神廟地圖沒開：小地圖收起或打開
+            return self.close() if self.was_mini else self.show_mini()
         if picture is None:
             return self.note(f"有新版本 {self.engine.update}：打開桌面的「神廟浮窗」按更新" if self.engine.update else "解算時出錯了，再按一次看看", rect)
         self.seen = json.dumps([result.get(k) for k in ("reason", "board", "hand", "lit", "unique", "player", "cleared", "inventory")], sort_keys=True)
@@ -390,6 +438,7 @@ class App:
             return self.close()
         self.overlay.show(picture, rect[0], rect[1])
         self.shown = True
+        self.set_mode("route" if result.get("reason") == "route" else "")
 
     def quit(self) -> None:
         self.close()

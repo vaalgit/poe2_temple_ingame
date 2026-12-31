@@ -80,6 +80,10 @@ h2 { font-size: 14px; font-weight: 600; color: var(--soft); }
 #atlas input:checked::after { transform: translateX(18px); background: var(--gold-ink); }
 #atlas label:hover input:not(:checked) { background: #4c453b; }
 
+#bTraps { color: var(--gold); font-size: 14px; padding: 3px 10px; margin: -3px -10px -3px 0; border-radius: 8px; }
+.line { display: flex; align-items: center; justify-content: space-between; }
+#bTraps:hover { background: var(--raise2); }
+
 footer { display: flex; gap: 4px; margin: 0 -10px; }
 footer button { color: var(--soft); font-size: 14px; padding: 7px 10px; border-radius: 8px; transition: background .15s, color .15s; }
 footer button:hover { background: var(--raise2); color: var(--ink); }
@@ -95,6 +99,8 @@ footer button:hover { background: var(--raise2); color: var(--ink); }
 .sheet .x svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.4; }
 .sheet p, .sheet li { color: #d3c9bb; }
 .sheet ol { padding-left: 20px; display: grid; gap: 8px; }
+.traps { list-style: none; padding: 0; display: grid; gap: 14px; }
+.traps b { display: block; color: var(--ink); font-size: 16px; }
 .sheet .note { font-size: 13px; color: var(--soft); margin-top: 14px; }
 .acts { display: grid; gap: 8px; margin-top: 18px; }
 .acts button { height: 42px; border-radius: 10px; font-weight: 600; background: var(--raise2); transition: filter .15s; }
@@ -118,7 +124,7 @@ footer button:hover { background: var(--raise2); color: var(--ink); }
     <div><div id="now" role="status">連線中…</div><p id="last"></p><p id="keyMsg" role="status" hidden></p></div>
   </section>
   <section><h2>策略</h2><div id="strategy" role="radiogroup" aria-label="策略"></div><p id="about"></p></section>
-  <section><h2>你點了哪些輿圖天賦</h2><div id="atlas"></div></section>
+  <section><div class="line"><h2>你點了哪些輿圖天賦</h2><button id="bTraps" data-open="traps">哪些先別點？</button></div><div id="atlas"></div></section>
   <footer><button data-open="help">怎麼用</button><button data-open="report">回報問題</button><button id="bQuit">結束浮窗</button></footer>
 </main>
 <section class="sheet" id="help" role="dialog" aria-label="怎麼用" hidden>
@@ -126,10 +132,19 @@ footer button:hover { background: var(--raise2); color: var(--ink); }
   <ol>
     <li>在遊戲裡打開神廟主控台，滑鼠移到空白處。</li>
     <li>按 <b class="key"></b>，建議會疊在盤面上。放完一張再按一次就會更新，盤面沒變就會關閉。</li>
-    <li>進神殿後按 <b class="key"></b>，會畫出這趟怎麼走。</li>
+    <li>進神殿後打開地圖按 <b class="key"></b>，會畫出這趟怎麼走。按 Esc 關掉地圖，路線會縮成左邊的小地圖，再按 <b class="key"></b> 收起或打開。</li>
     <li>打完建築師，先點「皇家通道室」讓格子亮起來，再按 <b class="key"></b>。</li>
   </ol>
   <p class="note">關掉這個視窗，浮窗還是會在右下角執行。</p>
+</section>
+<section class="sheet" id="traps" role="dialog" aria-label="哪些天賦先別點" hidden>
+  <div class="top"><h2>神廟天賦：先別點這三個</h2><button class="x" aria-label="關閉"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button></div>
+  <ul class="traps">
+    <li><b>失落的建築師</b>傳奇怪物會多掉善堤比聖徽，有用的聖徽就變少，神廟也會變難。想蓋大神廟、角色又夠強才考慮。</li>
+    <li><b>軍事增援</b>瓦爾烽塔更常召喚額外怪物，刷水晶會拖更久。</li>
+    <li><b>先行者的秘密</b>「多放一間限制房間」的新效果，官方在 1.0.1 Hotfix 5 暫時停用了。</li>
+  </ul>
+  <p class="note">神廟天賦點了不能退。來源：熱狗、Guides Factory、GGG 公告（2027/1/1 整理）。</p>
 </section>
 <section class="sheet" id="report" role="dialog" aria-label="回報問題" hidden>
   <div class="top"><h2>回報問題</h2><button class="x" aria-label="關閉"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button></div>

@@ -38,15 +38,22 @@ def wait(test, limit=30):
 @pytest.fixture
 def github():
     """假的 GitHub：release 可以隨時改。"""
-    release = {}
+    release, asked = {"tag_name": "v0.1"}, []
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             body = SETUP.read_bytes() if self.path == "/setup" else json.dumps(release).encode()
+            asked.append(self.path)
             self.send_response(200)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+
+        def do_HEAD(self):
+            asked.append(self.path)
+            self.send_response(302)
+            self.send_header("Location", f"{release['url']}/releases/tag/{release['tag_name']}")
+            self.end_headers()
 
         def log_message(self, *_args):
             pass
@@ -54,6 +61,7 @@ def github():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     release["url"] = f"http://127.0.0.1:{server.server_address[1]}"
+    release["asked"] = asked
     yield release
     server.shutdown()
 
@@ -93,12 +101,19 @@ def test_install_update_and_remove(tmp_path, github):
     call("/api/quit", {})
     (app / "version.json").write_text(json.dumps({"version": "0.9.0", "notes": []}), encoding="utf-8")
     source = app / "temple_overlay" / "updates.py"
-    source.write_text(re.sub(r'LATEST = ".*"', f'LATEST = "{github["url"]}/latest"', source.read_text(encoding="utf-8")), encoding="utf-8")
+    code = re.sub(r'LATEST = "[^"]*"', f'LATEST = "{github["url"]}/api"', source.read_text(encoding="utf-8"))
+    source.write_text(re.sub(r'PAGE = "[^"]*"', f'PAGE = "{github["url"]}/latest"', code), encoding="utf-8")
+    app_code = app / "temple_overlay" / "app.py"
+    app_code.write_text(app_code.read_text(encoding="utf-8").replace("CHECK_EVERY = 10 * 60", "CHECK_EVERY = 1"), encoding="utf-8")
     asset = {"name": SETUP.name, "browser_download_url": github["url"] + "/setup", "digest": "sha256:" + "0" * 64}
-    github.update(tag_name="v" + version, body="說明\n- 第一點\n- 第二點", assets=[asset])
     time.sleep(1)
     start()
     old = wait(lambda: info() if info()["pid"] != first["pid"] else None)
+
+    # 還沒發布：一直看，但不去問有次數限制的 API。App 開著的時候發布：自己會發現
+    wait(lambda: github["asked"].count("/latest") >= 2)
+    assert call("/api/state")["update"] == "" and "/api" not in github["asked"]
+    github.update(tag_name="v" + version, body="說明\n- 第一點\n- 第二點", assets=[asset])
     state = wait(lambda: s if (s := call("/api/state"))["update"] else None)
     assert state["update"] == version and state["latest"]["notes"] == ["第一點", "第二點"]
 

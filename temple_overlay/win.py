@@ -58,6 +58,8 @@ def _declare() -> None:
         (user32, "SendMessageTimeoutW", LRESULT, [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
                                                   wintypes.UINT, wintypes.UINT, P]),
         (kernel32, "CloseHandle", wintypes.BOOL, [H]),
+        (user32, "GetAsyncKeyState", ctypes.c_short, [ctypes.c_int]),
+        (user32, "KillTimer", wintypes.BOOL, [wintypes.HWND, ctypes.c_size_t]),
         (kernel32, "GlobalAlloc", H, [wintypes.UINT, ctypes.c_size_t]),
         (kernel32, "GlobalLock", P, [H]),
         (kernel32, "GlobalUnlock", wintypes.BOOL, [H]),
@@ -189,6 +191,11 @@ def game_rect() -> tuple[int, int, int, int] | None:
     user32.GetClientRect(hwnd, ctypes.byref(rect))
     user32.ClientToScreen(hwnd, ctypes.byref(corner))
     return (corner.x, corner.y, rect.right, rect.bottom) if rect.right > 600 and rect.bottom > 400 else None
+
+
+def escape_pressed() -> bool:
+    """上次問過之後，Esc 有沒有被按過。只看這一個鍵，不會擋住遊戲收到它。"""
+    return bool(user32.GetAsyncKeyState(0x1B) & 0x8001)
 
 
 def wait_until_hidden() -> None:

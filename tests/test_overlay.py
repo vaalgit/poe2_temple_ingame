@@ -191,6 +191,66 @@ def pump(until, limit):
     return until()
 
 
+def png(source):
+    out = io.BytesIO()
+    source.convert("RGB").save(out, "PNG", compress_level=1)
+    return out.getvalue()
+
+
+def test_route_becomes_a_small_map_when_the_console_closes(monkeypatch):
+    """地圖開著：大路線。按 Esc：馬上換成小地圖，不多讀畫面。地圖關著按 F6：小地圖收起、打開。"""
+    console, world = png(Image.open(FIXTURES / "half-cleared.webp")), png(Image.new("RGB", (1909, 1055), (30, 26, 24)))
+    monkeypatch.setattr(win, "CLASS", "TempleOverlayMini")
+    now, rect, escape, grabs = [console], [(-6000, -6000, 1909, 1055)], [False], []
+    monkeypatch.setattr(win, "game_rect", lambda: rect[0])
+    monkeypatch.setattr(win, "grab", lambda r: grabs.append(r) or now[0])
+    monkeypatch.setattr(win, "escape_pressed", lambda: escape.pop() if escape else False)
+    monkeypatch.setattr(app_module.App, "make_tray", lambda self: Mock())
+    monkeypatch.setattr(app_module, "load_settings", lambda: {**load_settings(), "hotkey": "Ctrl+Alt+Shift+F12"})
+    app = app_module.App()
+    shows = []
+    show = app.overlay.show
+    monkeypatch.setattr(app.overlay, "show", lambda image, x, y: shows.append((image.size, x, y)) or show(image, x, y))
+
+    def press():
+        win.user32.PostMessageW(app.overlay.hwnd, win.WM_HOTKEY, app_module.HOTKEY_ID, 0)
+        count = len(grabs) + 1
+        assert pump(lambda: len(grabs) == count and not app.busy, 15)
+
+    try:
+        assert pump(lambda: app.greeted, 3)
+        press()
+        assert app.mode == "route" and shows[-1][0] == (1909, 1055)
+        pump(lambda: False, 0.4)
+        assert app.mode == "route"  # 沒按 Esc 就一直留著
+        now[0] = world
+        escape.append(True)
+        assert pump(lambda: app.mode == "mini", 2) and app.overlay.visible and len(grabs) == 1
+        (width, height), x, y = shows[-1]
+        assert 200 < width <= 330 and height < 420 and (x, y) == (-6000 + 8, -6000 + 98)
+        last = app.last
+        press()
+        assert app.mode == "" and not app.overlay.visible  # 收起
+        press()
+        assert app.mode == "mini" and app.overlay.visible  # 打開
+        assert app.last is last and app.read[0]["reason"] == "route"  # 開關小地圖不算讀失敗
+        there, rect[0] = rect[0], None
+        assert pump(lambda: not app.overlay.visible, 2)
+        rect[0] = there
+        assert pump(lambda: app.mode == "mini" and app.overlay.visible, 2)  # 切回遊戲還在
+        now[0] = console
+        press()
+        assert app.mode == "route"  # 地圖打開再按：回到大路線
+        now[0] = world  # 不是用 Esc 關的：按一次就換成小地圖
+        press()
+        assert app.mode == "mini"
+        now[0] = png(Image.open(FIXTURES / "board.webp"))  # 下一趟開始放卡：舊路線不留
+        press()
+        assert app.mode == "" and app.shown and not app.has_route()
+    finally:
+        app.quit()
+
+
 def test_one_key_press_reads_screen_once(monkeypatch):
     """每按一次只截一張圖。盤面沒變：關閉；盤面變了：更新，不用按兩次。視窗放在螢幕外，不影響正在用的畫面。"""
     grabs = []

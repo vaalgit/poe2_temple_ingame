@@ -52,7 +52,7 @@ def write(version: str, facts: dict, result: dict | None, error: str) -> tuple[s
         title = result.get("title") or "解算時出錯"
     lines = [f"- {name}：{value}" for name, value in {"版本": version, "Windows": platform.platform(), **facts}.items()]
     if result:
-        lines += ["", "```", *(f"{k} {_short(v)}" for k, v in result.items() if v not in (None, "", [], {}) and k not in ("runs", "fit", "legs")), "```"]
+        lines += ["", "```", *(f"{k} {_short(v)}" for k, v in result.items() if v not in (None, "", [], {}) and k not in ("runs", "fit", "legs", "art")), "```"]
     if error:
         lines += ["", "```", *clean(error).strip().splitlines()[-8:], "```"]
     return f"[回報] {title}（{version}）", clean("\n".join(lines))

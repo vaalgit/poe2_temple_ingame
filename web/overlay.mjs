@@ -2,7 +2,7 @@
 // 辨識、解算、圖案都來自 vendor/poe2-temple-tw（MPL-2.0），這裡只負責餵圖和畫面。
 import { initial, medallionUse, roomMedallions } from './state.mjs'
 import { atziriDoor, linked, reachable, royalAtRisk, tile } from './engine.mjs'
-import { glyph, medal, roman, tileArt } from './icons.mjs'
+import { artwork, glyph, medal, roman, tileArt } from './icons.mjs'
 import { roomsToRun } from './visits.mjs'
 import { bossRoute, calculatePlan, doorRooms, doorsNeed } from './rush.mjs'
 import { spareMedallion } from './wishes.mjs'
@@ -469,6 +469,7 @@ async function drawRoute(state) {
     warnings: alerts,
     board: Object.fromEntries(board.flatMap((c, i) => (c ? [[i, c.id + (c.id === 'path' ? c.mask : c.t)]] : []))),
     geometry: reading.geometry,
+    art: { ...Object.fromEntries(board.flatMap((c, i) => (artwork[c?.id] ? [[i, artwork[c.id]]] : []))), [atziriDoor]: 'IconAtziri' }, // 小地圖用
   }
 }
 

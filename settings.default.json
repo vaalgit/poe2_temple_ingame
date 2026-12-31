@@ -3,5 +3,6 @@
   "strategy": "rush",
   "atlas": { "atlasReady": false, "progress": false, "prerogative": false },
   "panel": { "right": 14, "top": 300, "width": 372, "height": 555 },
+  "mini": { "left": 8, "top": 100, "width": 330 },
   "browser_idle_minutes": 1
 }
