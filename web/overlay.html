@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <title>神廟浮窗</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./overlay.css" />
+  </head>
+  <body>
+    <!-- 解算器本體（不顯示，只用它的辨識、解算和文字） -->
+    <div id="engine">
+      <header><nav id="nav"></nav></header>
+      <aside id="updateBanner" class="row banner" hidden></aside>
+      <aside id="snakeBanner" class="row banner" hidden></aside>
+      <main id="app"></main>
+      <main id="builder" class="guided" hidden></main>
+      <footer><span id="save"></span></footer>
+      <dialog id="modal"></dialog>
+      <div id="notice" role="status"></div>
+    </div>
+    <div id="overlay"></div>
+    <script type="module" src="./overlay.mjs"></script>
+  </body>
+</html>

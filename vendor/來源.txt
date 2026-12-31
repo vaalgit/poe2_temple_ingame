@@ -1,0 +1,6 @@
+poe2-temple-tw（繁體中文版神廟解算器）
+來源：https://github.com/hyy43433-max/poe2-temple-tw
+版本：449fc57d9772750389558ac85157b1ca6466f020（2026-12-29）
+原作：https://github.com/HonorCodes/a-temple-solver
+授權：MPL-2.0（全文見 poe2-temple-tw/LICENSE）。這個資料夾裡的檔案沒有修改。
+房間與勳章圖案屬於 Grinding Gear Games，不在 MPL-2.0 範圍內。

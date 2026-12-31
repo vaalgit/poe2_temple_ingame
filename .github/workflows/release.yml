@@ -1,0 +1,35 @@
+# 推上 v 開頭的標籤時：打包、測試安裝檔、發布。玩家的 App 就會看到新版本。
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: 標籤和 version.json 要一致
+        shell: bash
+        run: test "v$(python -c "import json; print(json.load(open('version.json', encoding='utf-8'))['version'])")" = "$GITHUB_REF_NAME"
+      - run: pip install uv
+      - run: uv sync --managed-python
+      - run: uv run python build.py
+      - run: uv run pytest -q tests/test_installer.py
+      - name: 發布
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - > notes.md <<'PY'
+          import hashlib, json, pathlib
+          for note in json.load(open("version.json", encoding="utf-8"))["notes"]:
+              print("-", note)
+          print("\n下載 `temple-overlay-setup.exe` 執行就好。已經安裝的人，App 會自己提醒更新。\n")
+          print("SHA-256：`" + hashlib.sha256(pathlib.Path("dist/temple-overlay-setup.exe").read_bytes()).hexdigest() + "`")
+          PY
+          gh release create "$GITHUB_REF_NAME" dist/temple-overlay-setup.exe --title "神廟浮窗 ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

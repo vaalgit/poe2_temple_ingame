@@ -1,0 +1,65 @@
+/* 浮窗專用樣式；顏色、圖案、字體都沿用解算器的 style.css */
+html, body { background: transparent !important; overflow: hidden; }
+body { padding: 0; min-height: 0; }
+#engine { position: absolute; left: 0; top: 0; width: 1200px; opacity: 0; pointer-events: none; }
+#overlay { position: fixed; inset: 0; z-index: 99999; opacity: 0; }
+#overlay.ready { opacity: 1; }
+/* 解算器的對話框在最上層，截圖時不能露出來 */
+#modal, #modal::backdrop { opacity: 0 !important; background: transparent !important; }
+
+.ovBoard { position: absolute; left: 0; top: 0; aspect-ratio: auto; background: none; }
+.ovBoard .grid { background: none; box-shadow: none; }
+.ovBoard .cell { display: grid; place-items: center; border: 0; background: none; box-shadow: none; }
+.ovBoard .cell:not(.filled):after { display: none; }
+.ovBoard .cell.proposed {
+  background: #624524f2;
+  box-shadow: inset 0 0 0 3px #ffd47d, inset 0 0 15px #f8b25377, 0 0 16px 2px #ffcf78aa;
+  z-index: 3;
+}
+.ovBoard .cell.proposed.road { background: #2b2114f2; }
+.ovBoard .cell.onRoute:not(.proposed) { box-shadow: inset 0 0 0 2px #97bddbd9, inset 0 0 12px #82baf044; z-index: 1; }
+.ovBoard .cell.clear:not(.proposed) { box-shadow: inset 0 0 0 3px #97bddb, inset 0 0 14px #82baf077; z-index: 2; }
+.ovBoard .cell.cut { box-shadow: inset 0 0 0 3px #f88078; z-index: 3; }
+.ovBoard .cell b { font-size: 17px; min-width: 1.5em; padding: 3px; }
+.ovBoard .cell i.run {
+  position: absolute; right: 0; top: 0; transform: var(--upright); z-index: 4;
+  font: 800 13px/1 system-ui, 'Microsoft JhengHei UI', sans-serif;
+  background: #b5d6f1; color: #102538; padding: 3px 4px; border-radius: 3px; box-shadow: 0 1px 3px #000;
+}
+.ovBoard .cell small { font-size: 13px; padding: 2px 3px; }
+.ovBoard .cell small.up { background: #b5d6f1; color: #102538; z-index: 4; }
+
+
+.ovPanel {
+  position: absolute; transform-origin: top right; padding: 0;
+  background: #161413f0; border: 1px solid #81683f; border-radius: 10px;
+  box-shadow: 0 0 0 1px #0d0b09, 0 8px 26px #000b;
+  font-family: system-ui, 'Microsoft JhengHei UI', sans-serif;
+}
+.ovHead { display: flex; align-items: center; gap: 9px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.ovHead img { width: 26px; height: 26px; }
+.ovHead h2 { font-size: 20px; color: var(--bright); }
+.ovHead span { margin-left: auto; font-size: 12px; color: var(--muted); }
+.ovBody { padding: 4px 14px 12px; }
+.ovBody h3 { font-size: 16px; margin: 11px 0 2px; color: var(--gold); }
+.ovBody p { margin: 6px 0; font-size: 13px; color: var(--muted); }
+.ovBody p.warning, .ovBody .alert { color: #ffb59c; }
+.ovBody .move, .ovBody .use { min-height: 0; padding: 5px 0; gap: 10px; font-size: 15px; pointer-events: none; }
+.ovBody .move small, .ovBody .use small { display: block; }
+.ovBody .move b.off { background: #4a4541; border-color: #4a4541; color: #e4dccf; }
+.ovBody .runs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ovBody .runs .chip { min-height: 0; padding: 3px 9px 3px 5px; font-size: 13px; border-color: #56738b; background: #233649; }
+.ovBody .runs .chip b { background: #b5d6f1; color: #102538; border-radius: 3px; padding: 1px 5px; font-size: 12px; }
+.ovBody .runs .chip.new { border-color: #a28650; }
+.ovBody .runs .glyph { width: 20px; height: 20px; }
+.ovFoot { border-top: 1px solid var(--line); padding: 7px 14px; font-size: 12px; color: var(--muted); }
+.ovToast { padding: 14px 18px; font-size: 16px; max-width: 460px; }
+.ovToast p { margin: 6px 0 0; font-size: 14px; color: var(--ink); }
+.ovBody p.status { margin-top: 10px; padding: 8px 10px; border-radius: 7px; background: #2c241a; border: 1px solid #81683f66; color: var(--ink); font-size: 14px; }
+.ovFoot .newer { color: var(--bright); }
+
+.ovRoute { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ovRoute polyline { fill: none; stroke: var(--line); stroke-width: var(--thick); stroke-linejoin: round; stroke-linecap: round; opacity: .85; filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 2px #000); }
+.ovRoute circle { fill: var(--line); stroke: #1b1409; stroke-width: 2; }
+.ovRoute text { fill: #1b1409; font-weight: 800; font-family: system-ui, 'Microsoft JhengHei UI', sans-serif; text-anchor: middle; dominant-baseline: central; }
+.ovBody .move b.blue { background: #97d0ff; border-color: #97d0ff; color: #102538; }

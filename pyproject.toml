@@ -1,0 +1,19 @@
+[project]
+name = "temple-overlay"
+version = "0.1.0"
+description = "神廟浮窗：按一次熱鍵讀一次神廟主控台，把放卡建議疊在遊戲上"
+requires-python = ">=3.11"
+license = "MPL-2.0"
+dependencies = [
+    "mss>=10.2.0",
+    "pillow>=12",
+    "pystray>=0.19",
+    "pywebview>=6.2",
+    "websocket-client>=1.8",
+]
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.uv]
+package = false

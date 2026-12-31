@@ -1,0 +1,399 @@
+<p align="center">
+  <img src="logo.svg" width="72" alt="">
+</p>
+
+<h1 align="center">Temple Solver</h1>
+
+<p align="center">
+  Plan your next Vaal Temple run in Path of Exile&nbsp;2.<br>
+  Enter your cards or paste a screenshot to see which rooms to place, in order.<br>
+  Follow our strategies or build your own layout.
+</p>
+
+<p align="center">
+  <strong><a href="https://honorcodes.github.io/a-temple-solver/">Open solver</a></strong>
+  · <a href="#try-a-turn">Example</a>
+  · <a href="#recover-a-crowded-temple">Too many Paths?</a>
+  · <a href="#paste-a-screenshot">Screenshots</a>
+  · <a href="#build-your-own-layout">Custom layouts</a>
+  · <a href="#atziri-rush">Rush</a>
+  · <a href="#farm-the-temple">Farming</a>
+</p>
+
+[![A solved turn with four numbered placements, a B4 upgrade, B6 protection and the resulting temple bonuses](docs/images/turn.jpg)](https://honorcodes.github.io/a-temple-solver/)
+
+## Pick a strategy
+
+| Strategy | What the solver aims for |
+| --- | --- |
+| **Full Temple** · Default | Build a long chain to the Architect. Leave him alive and clear the rooms each run for currency, gold and gear. |
+| **Smithies** | Collect Vaal Infusers from tier III and IV Smithies. Sell them on the Currency Exchange without crafting. |
+| **Atziri Rush** | Reach Atziri’s Vault quickly. Collect nearby loot when it fits the boss route. |
+| **Custom** | Follow a layout you [built yourself](#build-your-own-layout) or got from another player. |
+
+**Full Temple starts with Snake on.** Collect all 36 Temple Atlas points before committing to a long chain. For a flexible layout, turn Snake off in **Menu → Settings**. The solver remembers your choice on this device.
+
+Already have a temple? Start with your current board, even if the Paths [block your route](#recover-a-crowded-temple). You can change strategies without starting over.
+
+Hover, focus or tap a strategy for a short explanation. Switch strategies to compare plans for the same hand.
+
+## Try a turn
+
+In the example above, you draw six cards and play four. The Spymaster at **C6** converts the Garrison you place at **B6** into Legion Barracks.
+
+1. Open [Temple Solver](https://honorcodes.github.io/a-temple-solver/). Choose **Full Temple** with Snake on, then **Try example** and **Load example**.
+2. Select **Lock layout**, then **Solve turn**.
+3. Switch between **Current** and **This turn** to compare bonuses. The blue tile at **B4** marks the Alchemy Lab to upgrade after placing the cards.
+4. Open **Turn details** to see the two unused Paths and the room changes.
+5. Select **After run** and tap **Central vault · G4**. Opening it costs you the Treasure Vault and its rarity bonus. Tap again to leave it closed.
+
+Monster item rarity rises from **25% to 52%**. Monster packs fall from **30% to 25%** as the Garrison converts. Select **Modifiers** for the full list.
+
+> [!IMPORTANT]
+> The example replaces your saved temple. To restore it, undo the changes before you close or reload the tab.
+
+## Plan your own turn
+
+1. **Match the Temple Console.** Start at E9. Tap a tile to set its room, tier or Path exits. Right-click a tile to remove it during setup or after a run. If the game rebuilt a road tile, tap it and turn on **Rebuilt after a run**.
+2. **Lock the layout.** This prevents accidental edits. In the game, Juatalotli’s Medallion protects one room or Path for one destabilisation.
+3. **Enter your hand.** Tap once per copy. Right-click a room to remove one copy, or tap a selected card to remove it. Add only the medallions you have. For Uromoti, choose the room it grants.
+4. **Solve the turn.** Follow the numbers in the game. The tiles under **These take the losses** are loose ends. The temple drops those first, so the rooms you want stay longer. If a step calls for Uromoti, use it before placing that card. If the game refuses a Path, tap its tile next to **Won’t fit in game?** for a new plan.
+5. **Check the orange cards.** Use Puhuarte in game and select **Rerolled in game**, or choose **Skip reroll** to keep it. Enter only the replacement cards. If you drew fewer, select **Solve now**. If you drew more, select **Cards** to add the rest.
+6. **Finish the hand.** Follow the final plan for blue upgrades, room protection and Waystone modifiers before opening the temple.
+7. Select **Done in game** once the board matches your temple. If a boss is within reach, record the fight or skip it.
+8. **Check the board after the run.** Tap lost rooms or restore any that survived. Select **Matches my temple** or **Nothing changed** to enter your next hand.
+
+If you skip the entire hand, hold **Ctrl** and click **Run Temple** or accept the controller prompt. Unused cards expire.
+
+### Run only the rooms that matter
+
+You don’t have to clear every room. You get your next hand when you close the temple, no matter how much you ran. So while your temple is still growing, the solver lists the rooms to run under **Worth running**, in walking order. They’re close to your road and can drop a medallion you need. Usually that’s three rooms. Tap one to see why it’s there, and skip the rest if you want to be quick.
+
+- **Reward rooms and tier III or IV Smithies** are always on the list, so you don’t miss their loot. That can make it longer.
+- **Rooms without a name** are on the way. Their doors stay shut until you clear them.
+- **Run these to reach the Architect** shows enough rooms to open his door when you should fight him. The same goes for Atziri.
+- **Nothing worth running** means go in, leave and close the temple. You may see it early on, or when your bag is full of medallions you want to keep. In Rush you see it until you can reach a boss.
+- **During the run** the board shows the same numbers, so you can find the rooms on the map in game.
+
+Once you reach your room target, every room is worth clearing again and the list goes away.
+
+### Paste a screenshot
+
+Open the Temple Console with your cards and medallions visible. Paste a screenshot anywhere in the planner with **Ctrl+V** or **⌘V**, or select **Paste screenshot** to choose a file. Keep Atziri or the entrance in the frame and move the cursor off the board to hide tooltips.
+
+Check the preview, tap any highlighted slots, then choose **Apply & solve**. **Apply only** lets you edit first. Cropped lists stay unchecked and hidden panels keep their saved contents. Use **Undo** to revert the import.
+
+**One screenshot per turn is enough.** After a run, wait for the next hand. Paste the new board and cards together, then confirm the changes. Finish any boss prompts first. A red **Sacrifice Room** card gets picked up with the rest of your hand.
+
+**After the Architect**, select one of his cards in game so the tiles light up. Paste that screenshot and the offered cards and lit tiles fill in. Check them, then select **Solve rewards**.
+
+Still on **Review**? Check **I followed the plan** if you finished the turn in game. This records the planned upgrades and Waystone modifiers once. Leave it unchecked to correct the current turn.
+
+Any size works, from 720p to 4K ultrawide, also with several monitors in one picture. Screenshots stay on your device.
+
+Select a Path card in game before you take the shot, ideally one with many exits. The green tiles show which Paths still take new ones, and the solver marks the others for you. Without a selected card it can only tell when a Path lost exits.
+
+### One plan for each stage
+
+The room target controls the time estimate and helps the solver weigh new rooms against repairs. Reaching 50 rooms does not mean you have a finished Snake. What matters is how the rooms connect.
+
+| Stage      | What the solver favors                                                   |
+| ---------- | ------------------------------------------------------------------------ |
+| Building   | Extend the chain, improve bonuses and reconnect isolated rooms.          |
+| Developing | Add expendable side branches and keep room medallions for repairs.       |
+| Farming    | Protect valuable rooms and pass on weak placements when the goal is met. |
+
+<p align="center">
+  <img src="docs/images/current.jpg" width="47%" alt="Current layout on a phone with a Snake in progress across 35 tiles">
+  &nbsp;
+  <img src="docs/images/future.jpg" width="47%" alt="Future route on a phone with the finished Snake across 72 tiles">
+</p>
+
+**Current** shows your saved board. **This turn** shows the numbered placements. **After run** estimates what stays. **Future route** builds on that estimate with a possible set of later cards.
+
+You can try a device in **After run** to see the cost before you use it. Only confirmed placements change your saved board. Match the actual losses after you close the temple.
+
+## Build your own layout
+
+[![A custom layout in the builder with green tiles for the next room and its layout code on the right](docs/images/layout.jpg)](https://honorcodes.github.io/a-temple-solver/#build)
+
+1. Select **Build a Layout**. Pick a room and tap a green tile. Only legal tiles light up, so anything you finish here can be built in game.
+2. Tap a placed room to replace or remove it. The bonuses update as you go.
+3. Select **Copy** at any point to save or share the **layout code**. Select **Use this layout** to follow it right away.
+4. Got a code from someone else? Choose **Custom** and paste it.
+
+Your layout shows faintly on the board and fills in as you place rooms. Each hand, the solver plays the cards your layout needs and uses spare Paths to reach the next tiles. Spare rooms go around the outside to absorb losses.
+
+**Want the Architect in a certain spot?** Mark it in the builder. The solver keeps that tile and the ones around it open and tells you when to fight him. He may take a few tries to land there.
+
+You won’t always draw the right cards, and every run can cost you rooms, so expect detours and repairs. The builder keeps your draft on this device and never changes your temple.
+
+## Atziri Rush
+
+Select **Atziri Rush** to farm Atziri for Zerphi’s Infamy and Atziri’s Communion. Boss kills increase destabilisation, so leave Rush off when you want to keep a long chain.
+
+1. In a level 75+ temple, mark the Architect where he appears in game. Add Royal Access only if it’s already on your board. Lock the layout and enter your cards.
+2. Watch the teal route as you add cards. Dashed tiles show gaps. When the hand can finish the route, the board shows the number of placements. Select **Solve rush** and follow the numbers.
+3. Select **Architect defeated** after the fight. Paste a screenshot of his console with a card selected, or enter every card and mark the highlighted tiles yourself. Select **Solve rewards**. Rush can use another reward to close a gap.
+4. **Keep Royal Access separate until you can also reach E1.** You can reach E1 first or finish both routes in one turn. A vault can connect the two. Entering with only Royal Access connected risks losing the chamber on exit.
+5. When both connect to the entrance, complete the Royal Access ritual. Its door and the Architect’s stay locked until you complete half of the temple’s rooms. Rush adds rooms in front of them or links the ones behind. If it can’t, it keeps Royal Access apart until your next hand. Enter at E1, defeat Atziri and use her Medallion at the vault. Update the board before the next run.
+
+If you already ran with Royal Access connected and E1 out of reach, select **Already ran?** Review the rooms that survived. The solver clears unconfirmed cards and keeps your medallions.
+
+The Architect and console rewards can connect rooms already on the board. To build past them, you still need a Path or a compatible room beside the new tile.
+
+Rush favors the quickest route to another vault opening. It builds the road with Paths, so your next hand can pick up where you left off, and goes around Royal Access when the short way would open it too early. It checks the route again after the Architect moves. It can use spare Paths to approach E1 before you have Royal Access. Rush runs stay out of the farming estimate.
+
+**Leftover rooms go beside the road.** One guards its open end, the others stand along the lower half. The temple drops loose ends first, so those rooms go before your road does. Skip them if you want fewer rooms to clear.
+
+**Can you reach both bosses? Fight both in the same run.** The second one costs no extra rooms, and the order doesn’t matter.
+
+**Once Atziri is down, it’s time to switch.** Rush only builds a road. Full Temple and Smithies use that road and fill your temple with rooms. Pick one right on the screen, or stay in Rush to kill her again.
+
+On equally fast routes, Rush favors nearby currency, gems and useful modifiers. It can use a spare card for loot without spending a medallion or delaying the fight. No confirmed room bonus raises the drop rate of either Lineage gem.
+
+## Farm the temple
+
+### Set your Temple Atlas progress
+
+Aim for **36 Temple Atlas points**. Take reduced destabilisation early to help keep your rooms. Use **Atziri Rush** for the first boss kills, then build your Snake as you earn the remaining points.
+
+Open **Quick guide** and select **Atziri’s Assets** to see the route. In **Still earning points?**, mark **Transcendent Progress** for tier IV rooms and **Royal Prerogative** for a 15% chance to keep each restricted room. Select **I have all 36 points** when you finish the Atlas. This enables both passives and the full Atlas bonus estimates.
+
+1. Clear maps in Lira Vaal, northeast of the Atlas start.
+2. Defeat the Architect to unlock medallions. Use Royal Access to reach Atziri in your own temple.
+3. Finish the remaining city maps and boss kills. Take the small reduced destabilisation nodes early.
+4. Select **3 · Wealth** for Temple Currency from Atziri’s Vault. For a medallion instead, select **2 · Designs**. This choice only affects the Vault.
+
+Fill available slots with **Temple Tablets**. Look for a **5–10% chance to gain an additional Crystal from Vaal Beacons**. Clear each Beacon before leaving the map.
+
+In level 75+ City areas, **History of the Precursors** offers a fourth Tablet slot after the Burning Monolith. That choice reduces the effect of explicit Tablet modifiers by 25%.
+
+### Choose what to farm
+
+| Goal | Rooms to look for |
+| --- | --- |
+| Monster drops | Garrisons add packs. Legion Barracks add rares. Commanders make rares tougher and improve their drops. |
+| Monster item rarity | Alchemy Labs and ordinary Treasure Vaults raise rarity. |
+| Chest loot | Sacrificial Chambers add rare chests. Smithies improve chest rarity. |
+| Crafting items | Tier IV Smithy bosses drop extra Infusers. Tier IV Alchemy Lab bosses drop extra Soul Cores, but the encounter can cost the Lab. |
+| Currency and gems | Loot Kishara’s Vault for currency and the Vault of Reverence for a random Lineage Support Gem. |
+
+Golem Works boosts military rooms and Smithies. Spymasters boost both labs, Generators, Flesh Surgeons and Transcendent Barracks. Thaumaturges boost Corruption Chambers, Treasure Vaults and Sacrificial Chambers.
+
+**Different tiers still count as the same room.** The solver counts your three strongest copies in full. Based on player reports, it estimates 50% of the fourth room’s bonus, 25% of the fifth and so on. Upgrading a room can move it into the top three. Check the Temple Console for exact totals.
+
+### Build a Snake in Full Temple
+
+Hover over the underlined step or tap it to see the next part of your route.
+
+1. Place your cards in the numbered order. The solver fills the route from several sides, so your first rooms can land anywhere on it or right beside it. The hint shows how many of the 49 rooms are in place.
+2. Spare Paths open the way to the next tiles. Leave them where they are. When they clear, the solver uses the space for the chain.
+3. Spare rooms go beside the chain and take some of the losses. When the solver pairs a Spymaster with a Garrison, play both this turn.
+4. If the Architect blocks your way early on, the solver asks you to move him. Later it leaves him alone, because every kill costs you more rooms.
+5. Use Uromoti when the solver asks for it and keep the copies it hasn’t placed yet. Keep Alchemy Labs on the chain below tier III when possible.
+
+**Why this route?** The 49-room chain leaves space for repairs and spare branches. With the right cards, three Spymasters convert six Garrisons into Legion Barracks for more rare monsters. Garrisons and Commanders on the inner stretch add packs and improve rare monster drops.
+
+**Already building a different chain?** Keep your progress. The solver can continue an existing Commander, Smithy or Generator route, follow a mirrored opening and repair gaps. It does the same when lost rooms have turned too much of the route into Paths. Follow the coordinates on your board.
+
+Once the chain connects, **leave the Architect alive and skip Atziri**. Take Armoury and Smithy rewards. Add spare branches in the center to absorb losses. Opened Treasure Vaults and sacrificed Spymasters can disappear in addition to normal losses.
+
+Keep temporary Paths while you need them to place rooms. If you already have a lot of them, see [Recover a crowded temple](#recover-a-crowded-temple).
+
+**Depot** is a tier I Armoury. **Barracks** is a tier II Garrison. Away from a Path, a room can only join another room if one of them gains from it. One Armoury already gives a Garrison its bonus, so a second Armoury there needs a Path beside it. The same goes for a second Golem Works on a Smithy, or a second Smithy on an Armoury. A Synthflesh Lab only converts a tier I Garrison, so place it before the Commander or Armoury.
+
+### Build a Smithy farm
+
+Place **Smithies** near Paths. Add **Golem Works** beside them and a **Generator** beside a connected Path. One Generator can power several Smithies. An Armoury can extend the chain and gain a tier from a Smithy.
+
+**For trade**, take the Vaal Infuser from each tier III or IV Masterwork Forge. Sell the Infusers on the Currency Exchange. Tier IV Smithy bosses drop extras.
+
+**For crafting**, bring matching equipment with 20% quality. Use the forge on that item instead of taking the Infuser. You can raise its quality further, but the forge can corrupt it.
+
+Quipolatl raises a tier II Smithy to tier III. With Transcendent Progress it also raises a tier III Smithy to tier IV. Cards and Uromoti the forges can’t use go around them to take the losses. Leave a Path exit for the next Generator. Check the power supply after each run. Losing one Generator can lower several rooms.
+
+After all 36 Atlas points, skip the Architect to reduce losses. Leave room for repairs. The counter tracks active Smithies and how many have reached tier IV. **Room estimate** still measures progress toward your total room target.
+
+### Place the Architect’s rewards
+
+Match the Architect’s Chamber during setup. When you connect it, the solver asks about the fight. Select **Architect defeated** to enter the rewards. If you’re already at the console, you can also open it from the map in **Plan**. Selecting **Finish turn** clears unused cards.
+
+1. Check the level range. Use **Before Doryani** for the early console without a fight. Royal Access requires level 75 or higher and only one can exist. Enable **Secrets of the Ancients** if you have that passive.
+2. Paste a screenshot with a card selected to fill in the offered cards and highlighted tiles. Or tap each offered card, once per copy, and mark the highlighted tiles **once for the whole hand**. You can edit the cards without losing your tile selection.
+3. Select **Solve rewards**. Check **Optional** before placing the numbered cards. Tap a reward to add it at the suggested tile. Tap it again to remove it. When the temple closes, mark the Architect’s tile, even if he stayed put.
+
+Leave spare slots empty. Farming favors nearby currency and Lineage gems. After all 36 Atlas points, choose Royal Access under **Optional** if you want the fight. Rush prioritizes Royal Access and can add a vault along the way.
+
+Check the unique on the **Ancient Reliquary Vault** card yourself. If you want it, add the vault before confirming.
+
+Use these medallions **before opening the temple**.
+
+- **Estazunti** · Apply it to the Architect’s Chamber for an extra placement slot after the fight. Select **Used it** in the solver. The console highlights the extra slot with the others.
+- **Hayoxi** · Reroll one restricted reward already on the board. Enter the result you see in game. Keep Royal Access intact.
+
+The Architect and his rewards can sit off the route. The board only flags disconnected ordinary rooms and Paths.
+
+- **Kishara’s Vault and other restricted rooms** usually expire once accessible, even if you skip them. Your turn lists them under **Worth running** or **Loot this run**.
+- **Treasure Vault** comes from a normal hand. Clear the room and loot the side chests. Leave the central vault closed for a chance to keep the rarity bonus. Opening it triggers loss. A normal run can still remove a closed vault. Both vault types have one tier.
+
+#### Use the Sacrifice Room card
+
+You get this red card as soon as you place a **Sacrificial Chamber**. If the Chamber isn’t at tier III yet, the card can also come back with a new hand. It removes one tile that nothing else hangs on and raises the Chamber by a tier.
+
+The solver treats it as a tool, not a goal. The red line on your turn names the tile to sacrifice:
+
+- **Something in the way**, like a room or Path on a tile your layout needs.
+- **A Path that leads nowhere**, if the upgrade is worth more than the loss it would take for your rooms.
+- **A leftover card.** It goes down just to be sacrificed, on a tile nothing else needs.
+
+If every tile still helps you, you’ll see **Keep all your tiles** and leave the card unused. Rush never gives up a tile of its road.
+
+Solve your turn as usual, the card comes last. If you didn’t use a screenshot, tap **Sacrifice Room** in the card list to add it. It takes the place of the Sacrificial Chamber once you have one. If the game doesn’t light up the tile, tap the red line and select **Not offered in game** for another one.
+
+> [!CAUTION]
+> The game also lights up the Chamber itself. Don’t pick it, or you lose the Chamber.
+
+### Choose which medallions to keep
+
+Each turn ends with **Look for**, up to three medallions that would help most next, best first. Tap a name to see why. The list follows your strategy and your board, and Uromoti shows the room to pick up.
+
+If all six slots stay full, the solver names a copy you can spare. Discard it in game first to make room for a better drop. Then select **Discarded it** in the solver. **Turn details** shows why it saved the others.
+
+- **Rush** · **Estazunti** adds a reward tile, so Royal Access lands closer more often. **Uromoti** and **Puhuarte** close gaps. **Juatalotli** protects the loose end of your road. Let **Quipolatl** go first.
+- **Smithies** · Pick up Uromoti for Smithies, Golem Works and Generators, then Puhuarte. **Quipolatl** raises a Smithy to tier III or IV.
+- **Full Temple** · Pick up Uromoti that fit your Snake, then Quipolatl. Add **Zantipi** when you can handle harder runs.
+- **Custom** · Pick up Uromoti for rooms your layout still needs, then Puhuarte.
+
+Only the Architect and Atziri drop **Juatalotli**, so it shows up on the list when you’re about to fight one of them.
+
+#### Set a Waystone limit
+
+Select **Try one** to spend a single Zantipi without setting a recurring limit. For automatic recommendations, open **Add Medallion… → Waystone mods**. Match the active modifiers in game. Leave **Limit** at **Off** to save your copies or set it to a number you can handle.
+
+Once you have bonus rooms, the solver recommends **Zantipi** up to your limit in every strategy. The Architect and Atziri aren’t affected by the modifiers.
+
+Each Zantipi adds one random Waystone modifier, up to eight. The modifiers reroll on each opening. The temple loses one modifier every ten openings. Lowering the limit stops further use until the count falls below it. Active modifiers stay in place.
+
+The counter starts at ten when you add your first modifier. Adjust it if you started tracking partway through. Card rerolls leave it unchanged. The bonus panel lists room effects only.
+
+#### Upgrade a room
+
+Add one **Quipolatl** for each copy you have. If you’ve unlocked **Transcendent Progress**, turn it on in the medallion picker. The solver favors tier III → IV upgrades and keeps spare copies for later. For Smithies it picks the upgrade that gains the most.
+
+After placing the cards, use one medallion on each blue tile. The tier shown includes the upgrade. You can upgrade several rooms in one turn, once per room. An early upgrade still counts when a room gains a new neighbor or power.
+
+### Keep the chain running
+
+Each run costs **six Energised Crystals**. You can keep running the rooms that survive. Each entry puts random rooms at risk. When the temple closes, a lost room can leave a Path to preserve a connection.
+
+- **Leave the central vault closed if you want to keep a Treasure Vault.** You can clear the monsters. The room can still disappear at random.
+- **Skip devices in rooms you want to keep.** Using the Soul Core Infuser, Gem Corrupter, Corruption Altar or Morphology Mechanism destabilises its room.
+- **Watch exposed Spymasters.** One can die to upgrade another. Check the marked rooms after the run. A lock can protect an exposed Spymaster.
+- **Apply room medallions before you enter.** The solver spots rooms that already used Quipolatl by their tier, and screenshots show the rest. If the game refuses a blue upgrade, tap it and select **Already used Quipolatl here**. The solver then picks another room.
+- **Build around your rewards.** For example, connect Garrisons and Commanders for monster packs and rare monster effectiveness. Track what you earn while building.
+- **Leave room for repairs.** Keep spare rooms with a single connection, they take the losses first. Save room medallions for breaks in the chain. You can still lose rooms along the route.
+- **Choose when to fight bosses.** Defeat the Architect for fresh offers or to move his room. Defeating either boss increases losses, but the second one in the same run costs nothing extra. Leave the Architect alive once he anchors your farm.
+- **Match the board after each run.** Tap lost rooms or tap a red × to restore one. The solver updates tiers and bonuses when neighbors or powered Paths change. Select **Path** to match new exits or **Edit** to correct a tier.
+
+The solver weighs exposed bonuses and recent losses against a new set of rewards. It estimates the tradeoff. There is no confirmed safe room count for boss kills. Collecting an accessible restricted vault has no confirmed extra penalty for other rooms.
+
+Confirm the changes to start your next hand. The layout stays locked between runs. Remove any medallions you spent outside the plan.
+
+### Recover a crowded temple
+
+**Keep the board you have and keep building.** Every strategy builds around Paths, even after an Atziri Rush up the middle. In our simulations, a crowded temple does as well as a fresh one, and fighting bosses to make space costs far more than it brings.
+
+| What you see | What to do |
+| --- | --- |
+| **Build your Snake** | Keep going. Paths in the way don’t stop the chain, and the solver uses their tiles once they clear. |
+| **16 Paths in the way? Keep building.** | Place your cards as usual. Every run takes some of the loose Paths, and about half of the old ones are gone after ten runs. |
+| **Reconnect the chain** | Connect the rooms cut off from the entrance. Check the suggested card and its exits. |
+| **Run for space** | No card fits right now. Do a normal run and check what clears. |
+| **Keep your farm** | Skip the bosses. Run the rooms you have and check which spaces open up. |
+
+**How Paths disappear.** The game picks about a tenth of your tiles when you enter and removes them when you close the temple. You can lose a Path or a room. Loose tiles go first, the ones nothing else depends on. That’s why side rooms protect your chain. If there aren’t enough of them, a room inside the chain turns into a Path.
+
+**Why the solver still adds Paths.** Most of them are loose ends that take the losses for your rooms. You find them under **These take the losses**. Leaving them out costs a grown Full Temple about a fifth of its loot in our simulations. If you’d rather have a temple with only a few Paths, turn **Snake** off in **Menu → Settings**. It builds a wider temple with about 4 Paths instead of 17 and earns the same for the first 25 runs, later a little less. Keep Snake on while your temple is still crowded, because only the Snake builds well around old Paths.
+
+A [**Sacrifice Room** card](#use-the-sacrifice-room-card) can clear a Path on purpose, as long as nothing else hangs on it.
+
+#### A recovery example
+
+<p align="center">
+  <img src="docs/images/cross.jpg" width="48%" alt="Turn 1. Sixteen Paths form a cross and the solver places the first Snake rooms beside it.">
+  <img src="docs/images/resume.jpg" width="48%" alt="Turn 9. Three new rooms bring the Snake to twelve and some of the old Paths are gone.">
+</p>
+
+**Left, turn 1.** Sixteen Paths form a cross. The solver leaves them alone and places the first two rooms of the Snake right beside them, at **H6** and **D1**.
+
+**Right, turn 9.** Eight runs later, some of the Paths have cleared on their own. This hand adds **H7**, **C9** and **G8** and brings the Snake to 12 of 49.
+
+These screenshots show a typical test game with random cards and losses. Yours can go faster or slower.
+
+**Start over** only clears the planner.
+
+<details>
+<summary><strong>Why the game might reject a Path</strong></summary>
+
+One exit on the new card must point at an existing Path. The exits do not have to match. A Generator needs a Path exit facing it.
+
+When a run hits a road tile you still need, the game rebuilds it as a simple Path. That happens to rooms and to your own Path cards. A rebuilt tile only keeps the exits it was using. It still connects, but new Paths and Generators don’t fit beside it. Rooms do.
+
+Tap the refused tile next to **Won’t fit in game?**, and the solver marks the rebuilt tile and plans around it. A screenshot with a Path card selected finds them for you. You can also tap a Path and turn on **Rebuilt after a run**.
+
+</details>
+
+### Estimate time and maps
+
+Tap the row below your bonuses. Set your goal, crystals per map and clear times. The defaults are 50 connected bonus rooms, three crystals per map, two minutes per map and six minutes per temple.
+
+After three recorded runs, the solver estimates your remaining runs, maps and time. It uses up to six recent runs to measure how many rooms you add and what fraction you lose. Paths, the Architect and utility rooms do not count toward the goal.
+
+**Levels off near 23 rooms** means that at that size you lose as many rooms as you add, so you won’t reach the goal at this pace. Keep more side rooms, skip the bosses or set a smaller goal. **Growth stalled** means your last runs didn’t leave you with more rooms. **Rebuild needed** means there are too few spaces left.
+
+| Crystals per map | Maps for ten runs from an empty bank |
+| ---------------: | -----------------------------------: |
+|                3 |                                   20 |
+|                5 |                                   12 |
+|                6 |                                   10 |
+
+You can earn currency while you build. Include mapping and repairs when comparing returns per hour.
+
+<details>
+<summary><strong>How the solver compares moves</strong></summary>
+
+The solver tests placement orders and keeps a shortlist of promising boards after each move. It estimates Generator range and discounts extra copies of the same room type. It weighs the time to replace lost rooms against bonuses, open branches and the cost of using stored cards.
+
+**Puhuarte** replaces every unplaced ordinary card, including Paths. For example, if you place four of six cards, you draw two replacements. Placed rooms, restricted cards and unused Uromoti stay intact. Recording a reroll spends one Puhuarte and keeps you on the same turn.
+
+The solver can recommend rerolling even one spare Path if a different card could help the farm. Rush checks whether a new card could shorten the route to the Architect or Atziri. You can still draw another Path.
+
+The solver assumes no future medallion drops. When a restricted room expires, it predicts a Path if the remaining rooms need that connection. Removing or restoring nearby rooms updates the prediction. Check the result in game, especially after a boss fight or several losses at once.
+
+</details>
+
+<details>
+<summary><strong>Where your temple is saved</strong></summary>
+
+Your temple and settings stay in this browser on this device. Clearing site data removes the save. Undo history lasts until you close or reload the tab.
+
+</details>
+
+## Run locally
+
+Serve the repository directory with Python 3. There is no build step.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [localhost:8000](http://localhost:8000/). Run the tests with a recent version of Node.js.
+
+```sh
+node --test
+```
+
+## License
+
+The solver’s source code is available under the [Mozilla Public License 2.0](LICENSE). The license does not cover Path of Exile 2 artwork or game icons.
