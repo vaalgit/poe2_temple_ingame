@@ -5,72 +5,145 @@
 <meta name="viewport" content="width=device-width">
 <title>神廟浮窗</title>
 <style>
-:root { --gold:#e6c185; --bright:#ffdb9e; --line:#39332c; --ink:#f5eee3; --muted:#b8b2aa; --bg:#100f10; --surface:#1a1919; }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 system-ui,'Microsoft JhengHei UI',sans-serif; }
-main { max-width:640px; margin:auto; padding:18px 18px 28px; display:grid; gap:12px; }
-header { display:flex; align-items:center; gap:10px; }
-header img { width:34px; height:34px; }
-h1 { font-size:22px; margin:0; color:var(--bright); }
-#ver { margin-left:auto; color:var(--muted); font-size:13px; }
-h2 { font-size:15px; margin:0 0 8px; color:var(--gold); }
-section { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
-p { margin:4px 0; }
-.small { font-size:13px; color:var(--muted); }
-#upd { border-color:var(--gold); background:#2a2312; }
-#upd .top { display:flex; align-items:center; gap:12px; justify-content:space-between; }
-#upd b { font-size:17px; color:var(--bright); }
-#upd ul, ol { margin:8px 0 0; padding-left:22px; }
-button { font:inherit; color:var(--ink); background:#2b2722; border:1px solid #5b4d38; border-radius:8px; padding:7px 14px; cursor:pointer; }
-button:hover { border-color:var(--gold); }
-button:disabled { opacity:.6; cursor:default; }
-button.primary { background:var(--gold); color:#241a0f; border-color:var(--gold); font-weight:700; white-space:nowrap; }
-:focus-visible { outline:2px solid var(--bright); outline-offset:2px; }
-#state { display:flex; gap:10px; align-items:baseline; }
-#dot { width:10px; height:10px; border-radius:50%; background:#6f6a62; flex:none; }
-#dot.on { background:#8fd6a8; } #dot.bad { background:#f88078; }
-label { display:flex; gap:9px; padding:6px 0; cursor:pointer; align-items:baseline; }
-label small { display:block; color:var(--muted); font-size:13px; }
-input { accent-color:var(--gold); }
-.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-.err { color:#ffb59c; }
-[hidden] { display:none !important; }
+:root {
+  --bg: #141210; --raise: #211e1a; --raise2: #2c2822; --ink: #f3ede3; --soft: #b0a698; --gold: #f0c274; --gold-ink: #2a1c06; --good: #86d3a0; --bad: #ff8f7a;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 'Segoe UI Variable Text','Segoe UI','Microsoft JhengHei UI',system-ui,sans-serif; display: flex; flex-direction: column; overflow: hidden; user-select: none; cursor: default; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* 標題列：可以拖曳 */
+header { display: flex; align-items: center; height: 44px; flex: none; position: relative; z-index: 3; }
+.drag { flex: 1; height: 100%; display: flex; align-items: center; gap: 9px; padding-left: 18px; font-weight: 600; }
+.drag img { width: 20px; height: 20px; pointer-events: none; }
+#ver { color: var(--soft); font-weight: 400; font-size: 12px; }
+header button { width: 46px; height: 100%; display: grid; place-items: center; color: var(--soft); transition: background .15s, color .15s; }
+header button:hover { background: var(--raise2); color: var(--ink); }
+#bClose:hover { background: #c4392b; color: #fff; }
+header button:focus-visible { outline-offset: -3px; }
+header svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.2; fill: none; }
+
+.stage { flex: 1; position: relative; min-height: 0; }
+main { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 8px 24px 14px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--raise2) transparent; transition: opacity .2s; }
+main[inert] { opacity: .25; }
+h2 { font-size: 14px; font-weight: 600; color: var(--soft); }
+
+/* 更新 */
+#upd { display: flex; align-items: center; gap: 14px; background: var(--gold); color: var(--gold-ink); border-radius: 12px; padding: 10px 10px 10px 16px; }
+#upd div { flex: 1; min-width: 0; }
+#upd b { display: block; font-size: 15px; }
+#upd p { font-size: 12.5px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#bUpd { flex: none; background: var(--gold-ink); color: #ffe2ae; font-weight: 600; border-radius: 8px; padding: 9px 16px; }
+#bUpd:hover { background: #40300f; }
+#bUpd:focus-visible { outline-color: var(--gold-ink); }
+
+/* 狀態和熱鍵 */
+.hero { display: flex; align-items: center; gap: 20px; }
+#bKey { flex: none; min-width: 78px; height: 72px; padding: 0 14px 7px; border-radius: 14px; background: linear-gradient(#3a342b, #2b2620); box-shadow: inset 0 1px 0 #5c5343, inset 0 -7px 0 #1d1915, 0 3px 10px #0008; font-size: 26px; font-weight: 700; color: var(--gold); transition: transform .1s, box-shadow .1s, filter .15s; }
+#bKey.long { font-size: 15px; }
+#bKey:hover { filter: brightness(1.14); }
+#bKey:active, #bKey.on { transform: translateY(4px); box-shadow: inset 0 1px 0 #5c5343, inset 0 -3px 0 #1d1915, 0 1px 3px #0008; padding-bottom: 3px; }
+#now { font-size: 21px; line-height: 1.3; font-weight: 700; text-wrap: balance; }
+#now::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 9px; vertical-align: 3px; background: var(--dot, #7c7468); }
+#now.good { --dot: var(--good); } #now.bad { --dot: var(--bad); }
+.hero p { color: var(--soft); font-size: 14px; margin-top: 2px; }
+
+/* 策略：神廟的菱形格，選到的會亮 */
+#strategy { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 4px; }
+#strategy label { position: relative; display: grid; justify-items: center; gap: 4px; padding: 6px 0 4px; border-radius: 12px; font-weight: 600; font-size: 14.5px; color: var(--soft); cursor: pointer; transition: color .2s; }
+#strategy input { position: absolute; opacity: 0; }
+.tile { position: relative; width: 112px; height: 84px; display: grid; place-items: center; }
+.tile::before, .tile::after { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transition: background .25s var(--ease); }
+.tile::before { background: #3b352c; }
+.tile::after { inset: 2px 3px; background: #1c1916; }
+.tile img { position: relative; z-index: 1; width: 48px; height: 48px; object-fit: contain; opacity: .6; transition: opacity .2s, transform .25s var(--ease); }
+#strategy label:hover { color: var(--ink); }
+#strategy label:hover img { opacity: .95; }
+#strategy label:has(:checked) { color: var(--gold); }
+#strategy label:has(:checked) .tile::before { background: var(--gold); }
+#strategy label:has(:checked) .tile::after { background: radial-gradient(#7a5a22, #3a2a12 75%); }
+#strategy label:has(:checked) img { opacity: 1; transform: scale(1.1); }
+#strategy label:has(:focus-visible) { outline: 2px solid var(--gold); }
+#about { text-align: center; font-size: 14px; color: var(--soft); margin-top: 6px; }
+
+/* 天賦開關 */
+#atlas label { display: flex; align-items: center; justify-content: space-between; height: 38px; cursor: pointer; }
+#atlas { margin-top: 2px; }
+#atlas input { appearance: none; width: 40px; height: 22px; border-radius: 11px; background: #3d372f; position: relative; cursor: pointer; transition: background .2s; }
+#atlas input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #c9bfb0; transition: transform .2s var(--ease), background .2s; }
+#atlas input:checked { background: var(--gold); }
+#atlas input:checked::after { transform: translateX(18px); background: var(--gold-ink); }
+#atlas label:hover input:not(:checked) { background: #4c453b; }
+
+footer { display: flex; gap: 4px; margin: 0 -10px; }
+footer button { color: var(--soft); font-size: 14px; padding: 7px 10px; border-radius: 8px; transition: background .15s, color .15s; }
+footer button:hover { background: var(--raise2); color: var(--ink); }
+#bQuit { margin-left: auto; }
+
+/* 從下面滑上來的說明和回報 */
+.sheet { position: absolute; inset: auto 0 0; background: var(--raise); border-radius: 18px 18px 0 0; padding: 20px 24px 24px; box-shadow: 0 -12px 40px #000a; animation: up .28s var(--ease); max-height: 100%; overflow-y: auto; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sheet h2 { font-size: 18px; color: var(--ink); }
+.sheet .x { width: 32px; height: 32px; margin-right: -8px; border-radius: 8px; display: grid; place-items: center; color: var(--soft); }
+.sheet .x:hover { background: var(--raise2); color: var(--ink); }
+.sheet .x svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.4; }
+.sheet p, .sheet li { color: #d3c9bb; }
+.sheet ol { padding-left: 20px; display: grid; gap: 8px; }
+.sheet .note { font-size: 13px; color: var(--soft); margin-top: 14px; }
+.acts { display: grid; gap: 8px; margin-top: 18px; }
+.acts button { height: 42px; border-radius: 10px; font-weight: 600; background: var(--raise2); transition: filter .15s; }
+.acts button:hover:not(:disabled) { filter: brightness(1.15); }
+.acts .main { background: var(--gold); color: var(--gold-ink); }
+.acts .main:hover:not(:disabled) { filter: brightness(1.07); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<header>
+  <div class="drag pywebview-drag-region"><img src="./logo.svg" alt=""><span>神廟浮窗</span><span id="ver"></span></div>
+  <button id="bMin" aria-label="縮小" title="縮小"><svg viewBox="0 0 11 11"><path d="M0 5.5h11"/></svg></button>
+  <button id="bClose" aria-label="關閉視窗" title="關閉視窗（浮窗繼續在右下角執行）"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button>
+</header>
+<div class="stage">
 <main>
-  <header><img src="./logo.svg" alt=""><h1>神廟浮窗</h1><span id="ver"></span></header>
-  <section id="upd" hidden>
-    <div class="top"><b id="updTitle"></b><button class="primary" id="bUpd">立即更新</button></div>
-    <ul id="notes"></ul>
-    <p class="small">只會重開神廟浮窗，遊戲不用關。</p>
-    <p class="err" id="updErr" role="alert" hidden></p>
+  <section id="upd" hidden><div><b id="updTitle"></b><p id="updText" role="status"></p></div><button id="bUpd">更新</button></section>
+  <section class="hero">
+    <button id="bKey" title="點一下換熱鍵"></button>
+    <div><div id="now" role="status">連線中…</div><p id="last"></p><p id="keyMsg" role="status" hidden></p></div>
   </section>
-  <section>
-    <div id="state"><span id="dot"></span><div><p id="now" role="status">連線中…</p><p class="small" id="last"></p></div></div>
-  </section>
-  <section>
-    <h2>怎麼用</h2>
-    <ol>
-      <li>遊戲裡打開神廟主控台，滑鼠移到空白處。</li>
-      <li>按 <b class="key"></b>，建議會疊在盤面上。放完一張再按一次就會更新；盤面沒變就會關閉。</li>
-      <li>打完建築師，先點「皇家通道室」讓格子亮起來，再按 <b class="key"></b>。</li>
-    </ol>
-  </section>
-  <section><h2>策略</h2><div id="strategy"></div></section>
-  <section><h2>輿圖天賦（點了才勾）</h2><div id="atlas"></div></section>
-  <section>
-    <h2>熱鍵</h2>
-    <div class="row"><button id="bKey"></button><span class="small" id="keyMsg">按一下，再按你要的鍵。</span></div>
-  </section>
-  <div class="row" style="justify-content:space-between"><span class="small">關掉這個視窗，浮窗還是會在右下角執行。</span><button id="bQuit">結束浮窗</button></div>
+  <section><h2>策略</h2><div id="strategy" role="radiogroup" aria-label="策略"></div><p id="about"></p></section>
+  <section><h2>你點了哪些輿圖天賦</h2><div id="atlas"></div></section>
+  <footer><button data-open="help">怎麼用</button><button data-open="report">回報問題</button><button id="bQuit">結束浮窗</button></footer>
 </main>
+<section class="sheet" id="help" role="dialog" aria-label="怎麼用" hidden>
+  <div class="top"><h2>怎麼用</h2><button class="x" aria-label="關閉"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button></div>
+  <ol>
+    <li>在遊戲裡打開神廟主控台，滑鼠移到空白處。</li>
+    <li>按 <b class="key"></b>，建議會疊在盤面上。放完一張再按一次就會更新，盤面沒變就會關閉。</li>
+    <li>進神殿後按 <b class="key"></b>，會畫出這趟怎麼走。</li>
+    <li>打完建築師，先點「皇家通道室」讓格子亮起來，再按 <b class="key"></b>。</li>
+  </ol>
+  <p class="note">關掉這個視窗，浮窗還是會在右下角執行。</p>
+</section>
+<section class="sheet" id="report" role="dialog" aria-label="回報問題" hidden>
+  <div class="top"><h2>回報問題</h2><button class="x" aria-label="關閉"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button></div>
+  <p id="reportMsg" role="status"></p>
+  <div class="acts"><button class="main" id="bReport"></button><button id="bCopy">沒有 GitHub 帳號，複製文字</button></div>
+</section>
+</div>
 <script>
 const $ = (s) => document.querySelector(s)
 const about = { rush: '最快打到建築師和阿茲里，其他卡大多不放。', farm: '把神廟蓋大，刷怪和箱子。', smithies: '衝鍛造類房間的階級。' }
+const icons = { rush: 'IconAtziri', farm: 'IconVault', smithies: 'IconSmithy' }
 const talents = { atlasReady: '神廟 36 點全部點滿', progress: '房間可以升到 IV 階', prerogative: '限制房間有 15% 機率留下' }
 const failed = { covered: '盤面被提示框擋住', 'no-board': '找不到神廟盤面', setup: '看不到頭目房' }
-let state = null, updating = false, listening = false
+let state = null, updating = false, listening = false, sheet = null
 
 async function call(path, body) {
   const r = await fetch(path, body ? { method: 'POST', headers: { 'X-Temple': '1' }, body: JSON.stringify(body) } : {})
@@ -78,63 +151,123 @@ async function call(path, body) {
   if (data.error) throw new Error(data.error)
   return data
 }
-function options(box, type, items, picked, change) {
-  if (!box.children.length) for (const [key, name, note] of items) {
-    const label = document.createElement('label'), input = document.createElement('input'), span = document.createElement('span')
-    Object.assign(input, { type, name: box.id, value: key })
-    input.onchange = () => change(key, input.checked)
-    span.textContent = name
-    if (note) span.append(Object.assign(document.createElement('small'), { textContent: note }))
-    label.append(input, span); box.append(label)
-  }
-  for (const input of box.querySelectorAll('input')) input.checked = picked(input.value)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+
+/* ---- 設定 ---- */
+let messageTimer = 0
+function say(text, stay) {
+  clearTimeout(messageTimer)
+  $('#keyMsg').textContent = text; $('#keyMsg').hidden = !text; $('#last').hidden = !!text
+  if (text && !stay) messageTimer = setTimeout(() => say(''), 5000)
 }
 async function save(patch) {
-  try { show(await call('/api/settings', patch)); return true } catch (e) { $('#keyMsg').textContent = '沒有存成功：' + e.message; return false }
+  try { show(await call('/api/settings', patch)); return true } catch (e) { say('沒有存成功：' + e.message); if (state) show(state); return false }
 }
 function show(s) {
   state = s
-  $('#ver').textContent = '版本 ' + s.version.version
+  $('#ver').textContent = s.version.version
   $('#upd').hidden = !s.update
-  if (s.update) {
-    $('#updTitle').textContent = '⬆ 有新版本 ' + s.update
-    $('#notes').replaceChildren(...(s.latest.notes ?? []).map((n) => Object.assign(document.createElement('li'), { textContent: n })))
+  if (s.update && !updating) {
+    $('#updTitle').textContent = `有新版本 ${s.update}`
+    if (!$('#updText').dataset.error) $('#updText').textContent = $('#updText').title = (s.latest.notes ?? []).join('；')
   }
-  $('#dot').className = 'on'
-  $('#now').textContent = s.game && !s.hotkeyOn ? `${s.hotkey} 被別的程式佔用了，請在下面換一個熱鍵。` : `執行中。回到遊戲按 ${s.hotkey} 就能用。`
-  if (s.game && !s.hotkeyOn) $('#dot').className = 'bad'
+  const taken = s.game && !s.hotkeyOn
+  $('#now').className = listening ? '' : taken ? 'bad' : 'good'
+  $('#now').textContent = listening ? '按下新的熱鍵' : taken ? `${s.hotkey} 被別的程式佔用` : '可以用了'
   const l = s.last
-  $('#last').textContent = !l ? '這次開啟後還沒有讀過盤面。' : `上次 ${l.time}：` + (l.ok ? (l.reason === 'console-pick-card' ? '建築師的控制台，還沒點卡' : `成功，建議放 ${l.moves} 張`) : failed[l.reason] ?? l.title ?? '解算時出錯')
+  $('#last').textContent = taken ? '點左邊的按鍵換一個。' : !l ? `在遊戲裡打開神廟主控台，按 ${s.hotkey}。`
+    : `${l.time} ` + (l.ok ? (l.reason === 'console-pick-card' ? '讀到建築師的控制台，還沒點卡' : l.moves ? `讀到盤面，建議放 ${l.moves} 張` : '讀到盤面了') : failed[l.reason] ?? l.title ?? '解算時出錯')
   document.querySelectorAll('.key').forEach((k) => (k.textContent = s.hotkey))
-  if (!listening) $('#bKey').textContent = s.hotkey
-  options($('#strategy'), 'radio', Object.entries(s.strategies).map(([k, n]) => [k, n, about[k]]), (k) => k === s.strategy, (k) => save({ strategy: k }))
-  options($('#atlas'), 'checkbox', Object.entries(talents), (k) => s.atlas[k], (k, on) => save({ atlas: { ...state.atlas, [k]: on } }))
+  if (!listening) keycap(s.hotkey)
+  if (!$('#strategy').children.length) {
+    for (const [key, name] of Object.entries(s.strategies)) {
+      const input = el('input', { type: 'radio', name: 'strategy', value: key, onchange: () => save({ strategy: key }) })
+      $('#strategy').append(el('label', {}, input, el('span', { className: 'tile' }, el('img', { src: `./assets/${icons[key]}.webp`, alt: '' })), name))
+    }
+    for (const [key, name] of Object.entries(talents)) {
+      const input = el('input', { type: 'checkbox', value: key, onchange: () => save({ atlas: { ...state.atlas, [key]: input.checked } }) })
+      input.setAttribute('role', 'switch')
+      $('#atlas').append(el('label', {}, name, input))
+    }
+  }
+  for (const input of document.querySelectorAll('#strategy input')) input.checked = input.value === s.strategy
+  for (const input of document.querySelectorAll('#atlas input')) input.checked = s.atlas[input.value]
+  $('#about').textContent = about[s.strategy]
 }
 async function poll() {
   try { const s = await call('/api/state'); if (!updating) show(s) }
-  catch { if (!updating) { $('#dot').className = 'bad'; $('#now').textContent = '浮窗沒有在執行。關掉這個視窗，再雙擊桌面的「神廟浮窗」。' } }
+  catch { if (!updating) { $('#now').className = 'bad'; $('#now').textContent = '浮窗沒有在執行'; $('#last').textContent = '關掉這個視窗，再雙擊桌面的「神廟浮窗」。' } }
 }
-$('#bUpd').onclick = async () => {
-  updating = true
-  $('#bUpd').disabled = true; $('#bUpd').textContent = state.online ? '下載中（約 22 MB）…' : '更新中…'; $('#updErr').hidden = true
-  const reset = (text) => { updating = false; $('#bUpd').disabled = false; $('#bUpd').textContent = '立即更新'; $('#updErr').textContent = text; $('#updErr').hidden = false }
-  try { await call('/api/update', {}); setTimeout(() => reset('等太久了，再按一次。還是不行就關掉這個視窗，雙擊桌面圖示。'), state.online ? 60000 : 25000) }
-  catch (e) { reset(e.message) }
-}
-$('#bQuit').onclick = () => call('/api/quit', {}).catch(() => {})
-$('#bKey').onclick = () => { listening = true; $('#bKey').textContent = '請按鍵…'; $('#keyMsg').textContent = '按 Esc 取消。' }
+
+/* ---- 熱鍵 ---- */
+function keycap(text) { $('#bKey').textContent = text; $('#bKey').classList.toggle('long', text.length > 4); $('#bKey').classList.toggle('on', listening) }
+$('#bKey').onclick = () => { listening = true; keycap('…'); say('F1～F12，或 Ctrl、Shift、Alt 加一個鍵。Esc 取消。', true); if (state) show(state) }
+$('#bKey').onblur = () => { if (listening) { listening = false; keycap(state?.hotkey ?? ''); say(''); if (state) show(state) } }
 addEventListener('keydown', async (e) => {
-  if (!listening) return
+  if (!listening) return void (e.key === 'Escape' && sheet && open(null))
   e.preventDefault()
   if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return
   const mods = [e.ctrlKey && 'Ctrl', e.shiftKey && 'Shift', e.altKey && 'Alt'].filter(Boolean)
   const key = /^F\d+$/.test(e.code) ? e.code : /^(Key|Digit)(.)$/.exec(e.code)?.[2]
   listening = false
-  $('#bKey').textContent = state?.hotkey ?? ''
-  if (e.key === 'Escape') return void ($('#keyMsg').textContent = '沒有更改。')
-  if (!key || (!/^F\d/.test(key) && !mods.length)) return void ($('#keyMsg').textContent = '這個鍵不能用。請用 F1～F12，或 Ctrl、Shift、Alt 加一個字母或數字。')
-  if (await save({ hotkey: [...mods, key].join('+') })) $('#keyMsg').textContent = '改好了，回到遊戲就生效。'
+  keycap(state?.hotkey ?? '')
+  if (state) show(state)
+  if (e.key === 'Escape') return say('')
+  if (!key || (!/^F\d/.test(key) && !mods.length)) return say('這個鍵不能用。請用 F1～F12，或 Ctrl、Shift、Alt 加一個字母或數字。')
+  if (await save({ hotkey: [...mods, key].join('+') })) say('換好了，回到遊戲就生效。')
 })
+
+/* ---- 更新 ---- */
+$('#bUpd').onclick = async () => {
+  updating = true
+  $('#bUpd').disabled = true; delete $('#updText').dataset.error
+  $('#updText').textContent = state.online ? '下載中（約 22 MB），好了會自動重開。' : '好了會自動重開，遊戲不用關。'
+  const reset = (text) => { updating = false; $('#bUpd').disabled = false; $('#updText').textContent = $('#updText').title = text; $('#updText').dataset.error = '1' }
+  try { await call('/api/update', {}); setTimeout(() => reset('等太久了，再按一次。還是不行就關掉這個視窗，雙擊桌面圖示。'), state.online ? 60000 : 25000) }
+  catch (e) { reset(e.message) }
+}
+
+/* ---- 說明和回報 ---- */
+let from = null
+function open(name) {
+  if (sheet) sheet.hidden = true
+  sheet = name && $('#' + name)
+  $('main').inert = !!sheet
+  if (!sheet) return from?.focus({ focusVisible: false })
+  sheet.hidden = false
+  if (name === 'report') ready()
+  sheet.querySelector('.x').focus({ focusVisible: false })
+}
+document.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => { from = b; open(b.dataset.open) }))
+document.querySelectorAll('.x').forEach((b) => (b.onclick = () => open(null)))
+$('.stage').onclick = (e) => { if (sheet && !sheet.contains(e.target) && !e.target.closest('[data-open]')) open(null) }
+
+let anyway = false
+function ready() {
+  anyway = false
+  $('#bReport').textContent = '打開回報頁'
+  $('#reportMsg').textContent = '會打開 GitHub 頁面，內容都填好了，按送出就好。只附版本、設定和最後一次讀到的盤面，不含帳號和角色名稱。'
+}
+async function report(data) {
+  const tell = (text) => { $('#reportMsg').textContent = text }
+  $('#bReport').disabled = $('#bCopy').disabled = true
+  tell(data.copy ? '複製中…' : '準備回報內容…')
+  try {
+    const r = await call('/api/report', data)
+    if (r.newer) { anyway = true; $('#bReport').textContent = '仍要回報'; tell(`新版 ${r.newer} 可能已經修好了。先關掉這一頁，按最上面的「更新」再試一次。`) }
+    else if (data.copy) tell(r.copied ? '複製好了，貼給作者就可以。' : '沒有複製成功，再按一次。')
+    else tell('回報頁已經打開，按 Create 送出就好。' + (r.image ? '遊戲截圖也複製好了：在文字框按 Ctrl+V 就會附上，送出前看一下畫面裡有沒有聊天內容。' : ''))
+  } catch (e) { tell('回報頁打不開：' + e.message) }
+  $('#bReport').disabled = $('#bCopy').disabled = false
+}
+$('#bReport').onclick = () => report(anyway ? { anyway } : {})
+$('#bCopy').onclick = () => report({ copy: true })
+
+/* ---- 視窗 ---- */
+$('#bQuit').onclick = () => call('/api/quit', {}).catch(() => {})
+$('#bMin').onclick = () => window.pywebview?.api.minimize()
+$('#bClose').onclick = () => window.pywebview?.api.close()
+addEventListener('contextmenu', (e) => e.preventDefault())
 poll(); setInterval(poll, 2000)
 </script>
 </body>

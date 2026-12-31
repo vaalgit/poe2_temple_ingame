@@ -58,6 +58,11 @@ def _declare() -> None:
         (user32, "SendMessageTimeoutW", LRESULT, [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
                                                   wintypes.UINT, wintypes.UINT, P]),
         (kernel32, "CloseHandle", wintypes.BOOL, [H]),
+        (kernel32, "GlobalAlloc", H, [wintypes.UINT, ctypes.c_size_t]),
+        (kernel32, "GlobalLock", P, [H]),
+        (kernel32, "GlobalUnlock", wintypes.BOOL, [H]),
+        (user32, "OpenClipboard", wintypes.BOOL, [wintypes.HWND]),
+        (user32, "SetClipboardData", H, [wintypes.UINT, H]),
         (user32, "GetWindowTextW", ctypes.c_int, [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]),
         (user32, "GetClientRect", wintypes.BOOL, [wintypes.HWND, P]),
         (user32, "ClientToScreen", wintypes.BOOL, [wintypes.HWND, P]),
@@ -142,8 +147,33 @@ def take_over(limit: float = 12) -> bool:
     return True
 
 
-def message_box(text: str) -> None:
-    user32.MessageBoxW(None, text, "神廟浮窗", 0x40)
+def message_box(text: str, ask: bool = False) -> bool:
+    """ask：多一個「取消」。按「確定」回 True。"""
+    return user32.MessageBoxW(None, text, "神廟浮窗", 0x41 if ask else 0x40) == 1
+
+
+def copy(data: str | Image.Image) -> bool:
+    """文字或圖片放進剪貼簿。"""
+    if isinstance(data, str):
+        kind, raw = 13, data.encode("utf-16-le") + b"\0\0"  # CF_UNICODETEXT
+    else:
+        out = io.BytesIO()
+        data.convert("RGB").save(out, "BMP")
+        kind, raw = 8, out.getvalue()[14:]  # CF_DIB：去掉檔頭的 BMP
+    for _ in range(20):  # 別的程式可能正在用剪貼簿
+        if user32.OpenClipboard(None):
+            break
+        time.sleep(0.05)
+    else:
+        return False
+    try:
+        user32.EmptyClipboard()
+        memory = kernel32.GlobalAlloc(2, len(raw))
+        ctypes.memmove(kernel32.GlobalLock(memory), raw, len(raw))
+        kernel32.GlobalUnlock(memory)
+        return bool(user32.SetClipboardData(kind, memory))
+    finally:
+        user32.CloseClipboard()
 
 
 def game_rect() -> tuple[int, int, int, int] | None:

@@ -22,12 +22,13 @@ from pathlib import Path
 import pystray
 from PIL import Image, ImageDraw, ImageFont
 
-from . import updates, win
-from .engine import PROFILES, ROOT, VENDOR, Engine, load_settings
+from . import report, updates, win
+from .engine import PROFILES, ROOT, VENDOR, Engine, find_edge, load_settings
 
 STRATEGIES = {"rush": "阿茲里的速通", "farm": "完整神廟", "smithies": "黃金熔爐"}
 HOTKEY_ID = 1
 log = logging.getLogger("temple")
+errors = report.LastError(logging.ERROR)
 RUNNING = ROOT / f"running{win.TEST}.json"
 VENV = Path(os.environ.get("TEMPLE_OVERLAY_VENV") or ROOT / ".venv")
 PORTABLE = ROOT / "python"  # 安裝版（build.py 做的）自己帶 Python，更新從 GitHub 來
@@ -68,6 +69,7 @@ class App:
         self.version = read_version()
         self.latest = self.version
         self.last: dict | None = None
+        self.read: tuple[dict, bytes] | None = None  # 最後一次的結果和截圖，只留在記憶體，回報時才用
         self.panel: subprocess.Popen | None = None
         self.updating = threading.Lock()
         self.next_check = 0.0
@@ -90,6 +92,7 @@ class App:
                             pystray.MenuItem(lambda _i: f"⬆ 更新到 {self.engine.update}", lambda: self.tray_update(),
                                              visible=lambda _i: bool(self.engine.update)),
                             pystray.Menu.SEPARATOR, *items, pystray.Menu.SEPARATOR,
+                            pystray.MenuItem("回報問題", lambda: self.tray_report()),
                             pystray.MenuItem("使用說明", lambda: os.startfile("https://github.com/vaalgit/poe2_temple_ingame#readme")),
                             pystray.MenuItem("設定檔", lambda: self.save() or os.startfile(ROOT / "settings.json")),
                             pystray.MenuItem("結束", lambda: self.send(win.WM_CLOSE)))
@@ -196,9 +199,50 @@ class App:
                 self.tray.notify(error, "神廟浮窗")
         threading.Thread(target=run, daemon=True).start()
 
+    # ---- 回報問題 ----
+    def report(self, data: dict) -> dict:
+        """打開填好的 GitHub 回報頁，截圖放進剪貼簿。copy：改成只複製文字。"""
+        if not data.get("anyway") and not data.get("copy"):
+            if PORTABLE.is_dir():
+                self.check_online()  # 可能已經修好了，先看有沒有新版
+            if self.engine.update:
+                return {"newer": self.engine.update}
+        result, shot = self.read or (None, b"")
+        facts = {"安裝方式": "安裝檔" if PORTABLE.is_dir() else "原始碼", "策略": self.settings["strategy"],
+                 "天賦": " ".join(k for k, on in self.settings["atlas"].items() if on) or "無",
+                 "熱鍵": self.settings["hotkey"] + ("（被別的程式佔用）" if self.blocked else "")}
+        picture = Image.open(io.BytesIO(shot)) if shot else None
+        if picture:
+            facts["遊戲畫面"] = "x".join(map(str, picture.size))
+        facts["Edge"] = report.edge_version(find_edge())
+        title, body = report.write(self.version["version"], facts, result, errors.text)
+        if data.get("copy"):
+            return {"copied": win.TEST != "" or win.copy(f"{title}\n{body}")}
+        self.engine.report = report.link(title, body)
+        if win.TEST:
+            return {"image": bool(picture)}
+        copied = bool(picture) and win.copy(picture)
+        os.startfile(f"http://127.0.0.1:{self.engine.port}/report")
+        return {"image": copied}
+
+    def tray_report(self) -> None:
+        def run() -> None:
+            try:
+                answer = self.report({})
+            except Exception as error:
+                log.error("%s", traceback.format_exc())
+                return self.tray.notify(f"回報頁打不開：{error}", "神廟浮窗")
+            if "newer" in answer:
+                return self.send(win.WM_SHOW_PANEL)  # 視窗最上面有更新按鈕
+            if answer["image"]:
+                self.tray.notify("截圖已經複製，在回報頁按 Ctrl+V 就會附上。", "神廟浮窗")
+        threading.Thread(target=run, daemon=True).start()
+
     def api(self, path: str, data: dict) -> dict:
         if path == "/api/update":
             return self.update()
+        if path == "/api/report":
+            return self.report(data)
         if path == "/api/quit":
             self.send(win.WM_CLOSE)
         elif path == "/api/settings":
@@ -250,6 +294,7 @@ class App:
             self.check_version()
         if rect and not self.hotkey_on:
             self.hotkey_on = bool(win.user32.RegisterHotKey(self.overlay.hwnd, HOTKEY_ID, self.modifiers, self.key))
+            self.blocked = not self.hotkey_on
             if not self.greeted:
                 self.greeted = True
                 self.greet(rect)
@@ -264,6 +309,7 @@ class App:
             log.info("閒置，關閉背景瀏覽器")
 
     in_game = False
+    blocked = False
 
     def rebind(self) -> None:
         """換熱鍵：先放掉舊的，下次看到遊戲在前面時註冊新的。"""
@@ -320,6 +366,7 @@ class App:
             log.info("%s", json.dumps({k: result.get(k) for k in ("ok", "reason", "moves", "hand", "boss", "warnings")}, ensure_ascii=False))
         except Exception:
             log.error("%s", traceback.format_exc())
+        self.read = (result, shot)
         self.last = {"time": time.strftime("%H:%M"), "ok": bool(result.get("ok")), "reason": result.get("reason"),
                      "title": result.get("title"), "moves": len(result.get("moves") or [])}
         self.post(ticket, result, picture, rect)
@@ -382,13 +429,16 @@ def main() -> None:
         return win.message_box("舊的神廟浮窗關不掉。\n到右下角圖示按右鍵選「結束」，再開一次。")
     logging.basicConfig(filename=ROOT / "log.txt", filemode="w", level=logging.INFO, encoding="utf-8",
                         format="%(asctime)s %(message)s")
+    log.addHandler(errors)
     for old in Path(tempfile.gettempdir()).glob(PROFILES + "*"):  # 上次被強制關閉時留下的瀏覽器暫存
         shutil.rmtree(old, ignore_errors=True)
     try:
         app = App()
     except Exception as error:
         log.error("%s", traceback.format_exc())
-        return win.message_box(f"神廟浮窗啟動失敗：{error}")
+        if win.message_box(f"神廟浮窗啟動失敗：{error}\n\n按「確定」打開回報頁，內容已經填好，送出就可以了。", ask=True):
+            os.startfile(report.link(*report.write(read_version()["version"], {}, None, errors.text), longest=1900))
+        return None
     RUNNING.write_text(json.dumps({"pid": os.getpid(), "port": app.engine.port, "version": app.version["version"]}), encoding="utf-8")
     log.info("啟動 %s，熱鍵 %s", app.version["version"], app.settings["hotkey"])
     if "--quiet" not in sys.argv:

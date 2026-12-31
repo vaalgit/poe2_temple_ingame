@@ -88,6 +88,7 @@ class Engine:
         self.settings = settings
         self.shot = b""
         self.update = ""  # 有新版本時是新版號，畫面底部會提醒
+        self.report = ""  # 按了「回報問題」之後要打開的網址
         self.api = None  # App 視窗的功能，由 app.py 提供
         self.lock = threading.RLock()
         self.process: subprocess.Popen | None = None
@@ -127,6 +128,12 @@ class Engine:
                 name = urlsplit(self.path).path.lstrip("/")
                 if name == "api/state" and engine.api:
                     return self.reply(json.dumps(engine.api("/api/state", {}), ensure_ascii=False).encode(), "application/json", "no-store")
+                if name == "report" and engine.report:
+                    # 填好的網址太長，Windows 開不了，所以先開自己這頁再轉過去
+                    self.send_response(302)
+                    self.send_header("Location", engine.report)
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
                 if name == "shot":
                     return self.reply(engine.shot, "image/png", "no-store")
                 if name == "unique":  # 同一張截圖裡，說明框寫的是哪件傳奇

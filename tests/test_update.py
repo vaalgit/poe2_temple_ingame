@@ -1,4 +1,5 @@
 """更新流程：在暫存資料夾開一份複本，用測試專用的名字，不會動到正在用的浮窗，也不會蓋住遊戲。"""
+import http.client
 import json
 import os
 import shutil
@@ -83,6 +84,14 @@ def test_update_prompt_and_restart(copy):
     assert call("/api/settings", {"hotkey": "Ctrl+Shift+T", "strategy": "farm"})["hotkey"] == "Ctrl+Shift+T"
     assert json.loads((folder / "settings.json").read_text(encoding="utf-8"))["strategy"] == "farm"
     assert call("/api/settings", {"hotkey": "滑鼠"})["error"]
+
+    # 回報：轉到填好的 GitHub 頁面。測試時不開瀏覽器，也不動剪貼簿
+    assert call("/api/report", {}) == {"image": False}
+    page = http.client.HTTPConnection("127.0.0.1", info()["port"], timeout=5)
+    page.request("GET", "/report")
+    answer = page.getresponse()
+    assert answer.status == 302 and answer.getheader("Location").startswith("https://github.com/vaalgit/poe2_temple_ingame/issues/new?title=")
+    page.close()
     # 別的網頁送來的請求不理
     with pytest.raises(urllib.error.HTTPError):
         call("/api/quit", {}, headers={})
@@ -92,6 +101,7 @@ def test_update_prompt_and_restart(copy):
     app.write_text("這不是程式 (", encoding="utf-8")
     publish(folder, "9.0")
     assert wait(lambda: call("/api/state")["update"]) == "9.0"
+    assert call("/api/report", {}) == {"newer": "9.0"} and call("/api/report", {"anyway": True}) == {"image": False}
     assert "跑不起來" in call("/api/update", {})["error"]
     assert info() == old and call("/api/state")["version"]["version"] == old["version"]
     # 正常的新版：新的接手，設定還在

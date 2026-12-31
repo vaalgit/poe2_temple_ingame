@@ -9,6 +9,33 @@ from . import win
 from .engine import WEB
 
 
+class Buttons:
+    """標題列是自己畫的，縮小和關閉由網頁呼叫。"""
+
+    def __init__(self) -> None:
+        self._window = None
+
+    def minimize(self) -> None:
+        self._window.minimize()
+
+    def close(self) -> None:
+        self._window.destroy()
+
+
+def set_look() -> None:
+    """沒有 Windows 外框的視窗：圓角、細邊線（Windows 11），工作列也能縮小。"""
+    hwnd = win.find_window(None, win.PANEL_TITLE)
+    if not hwnd:
+        return
+    dwm = ctypes.WinDLL("dwmapi").DwmSetWindowAttribute
+    dwm.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint]
+    for which, value in ((33, 2), (34, 0x2C363F)):  # 圓角；邊線顏色 #3f362c
+        dwm(hwnd, which, ctypes.byref(ctypes.c_uint(value)), 4)
+    get, put = win.user32.GetWindowLongW, win.user32.SetWindowLongW
+    get.argtypes, put.argtypes = [ctypes.c_void_p, ctypes.c_int], [ctypes.c_void_p, ctypes.c_int, ctypes.c_long]
+    put(hwnd, -16, get(hwnd, -16) | 0x000A0000)  # WS_SYSMENU | WS_MINIMIZEBOX
+
+
 def set_icon() -> None:
     hwnd = win.find_window(None, win.PANEL_TITLE)
     load = win.user32.LoadImageW
@@ -33,9 +60,12 @@ def main() -> None:
     import webview
 
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ctypes.c_wchar_p("temple-overlay.panel"))
-    window = webview.create_window(win.PANEL_TITLE, f"http://127.0.0.1:{int(sys.argv[1])}/panel.html", width=560, height=760,
-                                   min_size=(420, 480), background_color="#100f10", hidden="--hidden" in sys.argv)
+    buttons = Buttons()
+    window = webview.create_window(win.PANEL_TITLE, f"http://127.0.0.1:{int(sys.argv[1])}/panel.html", js_api=buttons, width=440, height=680,
+                                   resizable=False, frameless=True, easy_drag=False, background_color="#141210", hidden="--hidden" in sys.argv)
+    buttons._window = window
     window.events.shown += set_icon
+    window.events.shown += set_look
     webview.start(lambda: threading.Thread(target=close_with, args=(int(sys.argv[2]), window), daemon=True).start(), gui="edgechromium")
 
 
