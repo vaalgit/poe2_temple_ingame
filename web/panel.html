@@ -80,9 +80,9 @@ h2 { font-size: 14px; font-weight: 600; color: var(--soft); }
 #atlas input:checked::after { transform: translateX(18px); background: var(--gold-ink); }
 #atlas label:hover input:not(:checked) { background: #4c453b; }
 
-#bTraps { color: var(--gold); font-size: 14px; padding: 3px 10px; margin: -3px -10px -3px 0; border-radius: 8px; }
+#bTalents { color: var(--gold); font-size: 14px; padding: 3px 10px; margin: -3px -10px -3px 0; border-radius: 8px; }
 .line { display: flex; align-items: center; justify-content: space-between; }
-#bTraps:hover { background: var(--raise2); }
+#bTalents:hover { background: var(--raise2); }
 
 footer { display: flex; gap: 4px; margin: 0 -10px; }
 footer button { color: var(--soft); font-size: 14px; padding: 7px 10px; border-radius: 8px; transition: background .15s, color .15s; }
@@ -99,8 +99,32 @@ footer button:hover { background: var(--raise2); color: var(--ink); }
 .sheet .x svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.4; }
 .sheet p, .sheet li { color: #d3c9bb; }
 .sheet ol { padding-left: 20px; display: grid; gap: 8px; }
-.traps { list-style: none; padding: 0; display: grid; gap: 14px; }
-.traps b { display: block; color: var(--ink); font-size: 16px; }
+#talents { height: 100%; padding: 14px 24px 16px; } /* 固定高度，換段落時按鈕不會跳 */
+#talents:not([hidden]) { display: flex; flex-direction: column; }
+#talents .top { margin-bottom: 6px; }
+#stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 10px; background: #14120f; }
+#stages button { padding: 6px 0; border-radius: 7px; font-size: 14px; color: var(--dim); }
+#stages button[aria-pressed=true] { background: var(--gold); color: #241a08; font-weight: 700; }
+#tree { display: block; width: 100%; flex: 1; min-height: 210px; margin: 8px 0 6px; }
+#tree line { stroke: #4a4235; stroke-width: 2.5; }
+#tree line.on { stroke: var(--gold); }
+#tree circle { fill: #2c2822; stroke: #6d5f48; stroke-width: 2; }
+#tree .on circle { fill: #7a5c2a; stroke: var(--gold); }
+#tree .now circle { fill: var(--gold); stroke: #fff1cf; }
+#tree .no circle { fill: #b8321f; stroke: #ffc4b6; }
+#tree .start circle { fill: #97d0ff; stroke: none; }
+#tree [data-stage] { cursor: pointer; }
+#tree text { fill: #a99a7d; font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+#tree .on text, #tree .no text { fill: #fff; }
+#tree .now text { fill: #241a08; }
+#tree .no text { fill: #fff; }
+#talents p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; }
+#talents #picks { list-style: none; margin: 0; padding: 0; gap: 2px; }
+#picks li { display: grid; grid-template-columns: 22px 98px 1fr; gap: 6px; align-items: center; padding: 3px 0; font-size: 13px; line-height: 1.35; color: var(--dim); }
+#picks i { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); color: #241a08; font: 700 12px/20px inherit; font-style: normal; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+#picks .no i { background: #b8321f; color: #fff; }
+#picks b { color: var(--ink); font-size: 14px; }
+#talents .note { margin: 8px 0 0; font-size: 12px; }
 .sheet .note { font-size: 13px; color: var(--soft); margin-top: 14px; }
 .acts { display: grid; gap: 8px; margin-top: 18px; }
 .acts button { height: 42px; border-radius: 10px; font-weight: 600; background: var(--raise2); transition: filter .15s; }
@@ -124,7 +148,7 @@ footer button:hover { background: var(--raise2); color: var(--ink); }
     <div><div id="now" role="status">連線中…</div><p id="last"></p><p id="keyMsg" role="status" hidden></p></div>
   </section>
   <section><h2>策略</h2><div id="strategy" role="radiogroup" aria-label="策略"></div><p id="about"></p></section>
-  <section><div class="line"><h2>你點了哪些輿圖天賦</h2><button id="bTraps" data-open="traps">哪些先別點？</button></div><div id="atlas"></div></section>
+  <section><div class="line"><h2>你點了哪些輿圖天賦</h2><button id="bTalents" data-open="talents">大點怎麼點？</button></div><div id="atlas"></div></section>
   <footer><button data-open="help">怎麼用</button><button data-open="report">回報問題</button><button id="bQuit">結束浮窗</button></footer>
 </main>
 <section class="sheet" id="help" role="dialog" aria-label="怎麼用" hidden>
@@ -137,14 +161,13 @@ footer button:hover { background: var(--raise2); color: var(--ink); }
   </ol>
   <p class="note">關掉這個視窗，浮窗還是會在右下角執行。</p>
 </section>
-<section class="sheet" id="traps" role="dialog" aria-label="哪些天賦先別點" hidden>
-  <div class="top"><h2>神廟天賦：先別點這三個</h2><button class="x" aria-label="關閉"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button></div>
-  <ul class="traps">
-    <li><b>失落的建築師</b>傳奇怪物會多掉善堤比聖徽，有用的聖徽就變少，神廟也會變難。想蓋大神廟、角色又夠強才考慮。</li>
-    <li><b>軍事增援</b>瓦爾烽塔更常召喚額外怪物，刷水晶會拖更久。</li>
-    <li><b>先行者的秘密</b>「多放一間限制房間」的新效果，官方在 1.0.1 Hotfix 5 暫時停用了。</li>
-  </ul>
-  <p class="note">神廟天賦點了不能退。來源：熱狗、Guides Factory、GGG 公告（2027/1/1 整理）。</p>
+<section class="sheet" id="talents" role="dialog" aria-label="神廟大點怎麼點" hidden>
+  <div class="top"><h2>神廟大點怎麼點</h2><button class="x" aria-label="關閉"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button></div>
+  <div id="stages"></div>
+  <svg id="tree" viewBox="8 6 470 336" role="img" aria-label="神廟天賦樹，大點上的號碼是建議順序"></svg>
+  <p id="stageTip"></p>
+  <ol id="picks"></ol>
+  <p class="note">點了不能退。參考 Guides Factory、熱狗、PoE2DB（2027/1/1）。</p>
 </section>
 <section class="sheet" id="report" role="dialog" aria-label="回報問題" hidden>
   <div class="top"><h2>回報問題</h2><button class="x" aria-label="關閉"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button></div>
@@ -240,6 +263,39 @@ $('#bUpd').onclick = async () => {
   const reset = (text) => { updating = false; $('#bUpd').disabled = false; $('#updText').textContent = $('#updText').title = text; $('#updText').dataset.error = '1' }
   try { await call('/api/update', {}); setTimeout(() => reset('等太久了，再按一次。還是不行就關掉這個視窗，雙擊桌面圖示。'), state.online ? 60000 : 25000) }
   catch (e) { reset(e.message) }
+}
+
+/* ---- 神廟天賦樹：位置和遊戲裡一樣，號碼是先後順序 ---- */
+{
+  const nodes = [[358,125,1],[214,26,1],[315,72,1],[163,72,1],[159,173,0],[271,26,1],[330,174,0],[243,324,1],[111,173,1],[398,323,1],[271,72,0],[345,228,1],[214,174,0],[431,273,1],[373,174,1],[271,125,1],[313,323,0],[214,273,0],[272,273,0],[162,274,1],[96,324,1],[271,174,0],[80,228,1],[108,274,0],[298,228,1],[369,273,0],[55,274,1],[315,125,0],[404,228,0],[26,324,0],[460,323,0],[133,228,0],[173,324,0],[214,125,1],[214,228,1],[214,72,0],[163,125,0]] // x、y、是不是大點
+  const edges = [[0,6],[1,35],[2,27],[3,36],[4,8],[4,34],[5,10],[6,24],[7,16],[7,17],[7,18],[7,32],[9,16],[9,25],[9,30],[10,15],[11,25],[11,28],[12,33],[12,34],[13,28],[13,30],[14,28],[15,21],[15,27],[17,34],[18,24],[19,23],[19,31],[20,29],[20,32],[21,34],[22,31],[23,26],[26,29],[33,35],[33,36]]
+  const start = 7
+  const no = ['先行者的秘密', '軍事增援', '失落的建築師']
+  // 每一列：前面的小點、大點、名字、效果
+  const stages = [
+    { name: '前期', tip: '打女王用。每殺一次女王 +3 點，每個大點要 2 點。', rows: [[17,34,"訓練和準備","神廟區域等級 +1"],[21,15,"血儀法衣","女王寶庫會掉獻祭法衣"],[27,2,"阿茲里的資產","女王寶庫多一份獎勵，選「神廟通貨」"],[10,5,"帝國財富","神廟通貨 15% 機率變兩份"]] },
+    { name: '中期', tip: '改刷灌注器用。點了 6，記得打開「房間可以升到 IV 階」。', rows: [[12,33,"高效動脈","四面都有房間的房間，效果 +15%"],[36,3,"超凡進展","房間可以升到 IV 階，完美熔爐必點"],[18,24,"竊取的權威","聖徽多 35%"]] },
+    { name: '後期', tip: '還在打建築師先點 8、9；只刷灌注器先點 10、11。', rows: [[32,20,"受保護的寶藏","限制房間 50% 機率多寶箱或多掉東西"],[29,26,"擴充設計","打贏建築師，多放一間限制房間"],[4,8,"電力中繼器","所有房間效果 +10%"],[35,1,"賽匹卡托的機謀","每有一種不同的房間，效果 +1%"]] },
+    { name: '最後', tip: '紅色三個最後再點。點了 16，記得打開 15% 那個開關。', rows: [[16,9,"獻給女王的祭品","開烽塔會汙染一隻稀有或傳奇怪"],[30,13,"巡邏軍團","每座烽塔 20% 機率多一隻傳奇怪"],[28,14,"忠誠大門守衛","烽塔傳奇怪 50% 機率帶精髓詞綴"],[23,19,"先行者的秘密","「多放一間」停用中，要點 16 才點"],[31,22,"皇家特權","限制房間 15% 機率不會消失"],[25,11,"軍事增援","烽塔更常叫出怪，刷水晶變慢"],[6,0,"失落的建築師","善堤比聖徽會擠掉有用的聖徽"]] },
+  ]
+  let n = 0
+  const order = new Map() // 節點 → 第幾段、第幾個、名字
+  stages.forEach((s, stage) => s.rows.forEach(([small, big, name]) => { n++; order.set(small, { stage }); order.set(big, { stage, n, name }) }))
+  const show = (now) => {
+    const on = (i) => i === start || order.get(i).stage <= now
+    $('#stages').innerHTML = stages.map((s, k) => `<button data-stage="${k}" aria-pressed="${k === now}">${s.name}</button>`).join('')
+    $('#tree').innerHTML = edges.map(([a, b]) => `<line class="${on(a) && on(b) ? 'on' : ''}" x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}"/>`).join('') +
+      nodes.map(([x, y, big], i) => {
+        if (i === start) return `<g class="start"><title>起點</title><circle cx="${x}" cy="${y}" r="10"/></g>`
+        const { stage, n, name } = order.get(i)
+        const look = no.includes(name) ? 'no' : stage === now ? 'now' : stage < now ? 'on' : ''
+        return `<g class="${look}" data-stage="${stage}"><title>${name || '減少不穩定狀態'}</title><circle cx="${x}" cy="${y}" r="${big ? 14 : 6}"/>${big ? `<text x="${x}" y="${y}">${n}</text>` : ''}</g>`
+      }).join('')
+    $('#stageTip').textContent = stages[now].tip
+    $('#picks').innerHTML = stages[now].rows.map(([, big, name, effect]) => `<li class="${no.includes(name) ? 'no' : ''}"><i>${order.get(big).n}</i><b>${name}</b><span>${effect}</span></li>`).join('')
+  }
+  $('#talents').addEventListener('click', (e) => { const at = e.target.closest('[data-stage]'); if (at) { e.stopPropagation(); show(+at.dataset.stage) } }) // 重畫後按到的東西就不在了，會被當成點到外面
+  show(0)
 }
 
 /* ---- 說明和回報 ---- */
